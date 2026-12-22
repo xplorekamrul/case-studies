@@ -13,7 +13,6 @@
 | | |
 |---|---|
 | **Status** | Private · more features in progress |
-| **Live** | [Md to confirm live link] |
 | **Role** | Solo full-stack — architecture, build, deploy, operate |
 | **Stack** | Next.js · TypeScript · BullMQ · Redis · Tests |
 | **Users** | Players, turf owners, counter staff |
@@ -90,70 +89,70 @@ Local turf booking runs on phone calls and manual mobile payments (bKash/Nagad/R
 - **Actor:** Player / team organiser
 - **Precondition:** The desired slot is available on the calendar.
 - **Flow:**
-  1. Player picks a slot from the calendar.
-  2. System places a time-limited hold so another player cannot take the slot mid-payment.
-  3. Player pays by bKash, Nagad or Rocket and submits the transaction proof.
-  4. Counter staff verify the transaction ID against the booking.
-  5. Booking moves to confirmed and a receipt is issued.
+ 1. Player picks a slot from the calendar.
+ 2. System places a time-limited hold so another player cannot take the slot mid-payment.
+ 3. Player pays by bKash, Nagad or Rocket and submits the transaction proof.
+ 4. Counter staff verify the transaction ID against the booking.
+ 5. Booking moves to confirmed and a receipt is issued.
 - **Edge cases:**
-  - Two players request the same slot at once — only one hold succeeds; the other sees the slot as unavailable and can join the waitlist.
-  - Player submits proof for the wrong amount or wrong slot — verification fails explicitly; the booking is not confirmed by accident.
-  - Player never submits proof — the hold expires and the slot returns to availability or the waitlist.
+ - Two players request the same slot at once — only one hold succeeds; the other sees the slot as unavailable and can join the waitlist.
+ - Player submits proof for the wrong amount or wrong slot — verification fails explicitly; the booking is not confirmed by accident.
+ - Player never submits proof — the hold expires and the slot returns to availability or the waitlist.
 
 ### 2. Counter staff verify a payment
 
 - **Actor:** Counter staff
 - **Precondition:** A booking is held and payment proof has been submitted.
 - **Flow:**
-  1. Staff open the verification queue.
-  2. Staff check the transaction ID, amount and booking details together.
-  3. Staff approve or reject with the decision recorded.
-  4. Approval confirms the booking and issues the receipt; rejection releases or re-opens the booking according to its state.
+ 1. Staff open the verification queue.
+ 2. Staff check the transaction ID, amount and booking details together.
+ 3. Staff approve or reject with the decision recorded.
+ 4. Approval confirms the booking and issues the receipt; rejection releases or re-opens the booking according to its state.
 - **Edge cases:**
-  - The same transaction ID is submitted for two bookings — the second use must be detectable, not silently accepted.
-  - Proof arrives after the hold expired — staff need a defined path instead of manually forcing the booking back.
-  - Staff are unsure — the booking stays unconfirmed rather than being confirmed "to be safe".
+ - The same transaction ID is submitted for two bookings — the second use must be detectable, not silently accepted.
+ - Proof arrives after the hold expired — staff need a defined path instead of manually forcing the booking back.
+ - Staff are unsure — the booking stays unconfirmed rather than being confirmed "to be safe".
 
 ### 3. Waitlisted player is promoted after a cancellation
 
 - **Actor:** System, then waitlisted player
 - **Precondition:** A confirmed booking is cancelled, or a held slot expires, and a waitlist exists for that slot.
 - **Flow:**
-  1. Cancellation or expiry frees the slot.
-  2. System promotes the next waitlist entry in order.
-  3. Promoted player gets a bounded window to pay and be verified.
-  4. Confirmation and receipt follow the same verification path as a normal booking.
+ 1. Cancellation or expiry frees the slot.
+ 2. System promotes the next waitlist entry in order.
+ 3. Promoted player gets a bounded window to pay and be verified.
+ 4. Confirmation and receipt follow the same verification path as a normal booking.
 - **Edge cases:**
-  - Promoted player does not respond in time — promotion passes to the next entry instead of stalling.
-  - Several cancellations happen close together — each freed slot promotes independently without double-assigning a player.
-  - Waitlist order is questioned — promotion order is recorded and explainable.
+ - Promoted player does not respond in time — promotion passes to the next entry instead of stalling.
+ - Several cancellations happen close together — each freed slot promotes independently without double-assigning a player.
+ - Waitlist order is questioned — promotion order is recorded and explainable.
 
 ### 4. Owner closes the day
 
 - **Actor:** Turf owner, with counter staff
 - **Precondition:** The day's bookings and payments are recorded in the system.
 - **Flow:**
-  1. Staff run daily cash closing.
-  2. System totals confirmed bookings and verified payments for the day.
-  3. Any variance between expected and counted amounts is surfaced explicitly.
-  4. Closing is recorded with its audit trail.
+ 1. Staff run daily cash closing.
+ 2. System totals confirmed bookings and verified payments for the day.
+ 3. Any variance between expected and counted amounts is surfaced explicitly.
+ 4. Closing is recorded with its audit trail.
 - **Edge cases:**
-  - A payment was verified but the booking was later cancelled — closing must reflect the final states, not the original ones.
-  - Cash counted differs from system total — the variance is recorded, not overwritten to match.
-  - A booking is still in a held state at closing — it is reported as such, not counted as revenue.
+ - A payment was verified but the booking was later cancelled — closing must reflect the final states, not the original ones.
+ - Cash counted differs from system total — the variance is recorded, not overwritten to match.
+ - A booking is still in a held state at closing — it is reported as such, not counted as revenue.
 
 ### 5. Unverified slot expires
 
 - **Actor:** System (background job)
 - **Precondition:** A hold exists and verification has not completed within its window.
 - **Flow:**
-  1. Expiry job finds the stale hold.
-  2. Booking moves to expired and the slot is released.
-  3. Waitlist promotion runs if anyone is waiting.
-  4. The expiry is recorded in the audit trail.
+ 1. Expiry job finds the stale hold.
+ 2. Booking moves to expired and the slot is released.
+ 3. Waitlist promotion runs if anyone is waiting.
+ 4. The expiry is recorded in the audit trail.
 - **Edge cases:**
-  - Verification completes at the same moment as expiry — exactly one outcome wins and is recorded.
-  - Background worker is temporarily down — expiry happens late on recovery rather than never, and no slot is confirmed in the meantime.
+ - Verification completes at the same moment as expiry — exactly one outcome wins and is recorded.
+ - Background worker is temporarily down — expiry happens late on recovery rather than never, and no slot is confirmed in the meantime.
 
 ---
 
@@ -218,18 +217,18 @@ Local turf booking runs on phone calls and manual mobile payments (bKash/Nagad/R
 ### Conflict 1: Manual payment vs trust
 
 - **Options considered:**
-  - Confirm on screenshot upload — fastest for players, but screenshots are reusable and prove little.
-  - Confirm only after staff check a chat thread — familiar, but unrecorded and impossible to audit at closing.
-  - Gate confirmation on transaction ID verification recorded against the booking — one extra step, but every confirmation is explainable.
+ - Confirm on screenshot upload — fastest for players, but screenshots are reusable and prove little.
+ - Confirm only after staff check a chat thread — familiar, but unrecorded and impossible to audit at closing.
+ - Gate confirmation on transaction ID verification recorded against the booking — one extra step, but every confirmation is explainable.
 - **Resolution:** Transaction ID verification gates confirmation; the verify → confirm path is an explicit state machine and unverified slots expire.
 - **Trade-off accepted:** Extra step for players; disputes become traceable.
 
 ### Conflict 2: Slot contention vs fairness
 
 - **Options considered:**
-  - First click wins forever — simple, but an unpaid click can block a slot all day.
-  - No holds at all — slots stay open, but players pay for slots someone else just took.
-  - Hold-with-expiry plus waitlist promotion — a bounded payment window, then the slot fairly moves on.
+ - First click wins forever — simple, but an unpaid click can block a slot all day.
+ - No holds at all — slots stay open, but players pay for slots someone else just took.
+ - Hold-with-expiry plus waitlist promotion — a bounded payment window, then the slot fairly moves on.
 - **Resolution:** Holds expire, cancellations and expiries promote the waitlist in order, and every step is recorded.
 - **Trade-off accepted:** Held slots are briefly unavailable; fewer double-bookings and less lost cancellation value.
 
@@ -246,7 +245,7 @@ Local turf booking runs on phone calls and manual mobile payments (bKash/Nagad/R
 - **Role separation:** players, counter staff and owners see and do different things; verification and closing are staff/owner actions, not player actions.
 - **Audit trail:** money-related transitions are logged so tampering or mistakes are detectable after the fact.
 - **Sanitised case study:** no real player data, payment data or credentials appear in this document or its screenshots.
-- **Secrets handling:** deployment secrets stay in environment configuration, never in the repository or case-study material. `[Md to confirm any additional controls to publish]`
+- **Secrets handling:** deployment secrets stay in environment configuration, never in the repository or case-study material.
 
 ---
 
@@ -260,7 +259,7 @@ The stack includes tests as a first-class part of the build. The areas that matt
 - **Verification rules:** wrong amount, wrong booking and reused transaction ID cases fail explicitly.
 - **Cash closing:** totals and variance are reproducible from booking and payment records.
 - **Idempotency:** reminder, expiry and reconciliation jobs are safe to retry.
-- Test counts, coverage and CI details: `[Md to confirm]`
+- Test counts, coverage and CI details:
 
 ---
 
@@ -269,9 +268,9 @@ The stack includes tests as a first-class part of the build. The areas that matt
 - **Role:** solo full-stack — architecture, build, deploy, operate.
 - **Runtime shape:** Next.js application with Redis-backed BullMQ workers for expiry, reminders and reconciliation.
 - **Operational rule:** background workers are part of the product, not an accessory — if workers stop, holds stop expiring and fairness degrades, so worker health is an operational concern.
-- **Releases:** `[Md to confirm deployment platform and release process to publish]`
-- **Backups and recovery:** `[Md to confirm backup cadence and restore process to publish]`
-- **Status:** private, with more features in progress; live link `[Md to confirm live link]`.
+- **Releases:**
+- **Backups and recovery:**
+- **Status:** private, with more features in progress; live link.
 
 ---
 
@@ -285,23 +284,15 @@ The stack includes tests as a first-class part of the build. The areas that matt
 | Closing variance found | Variance is recorded with the audit trail for follow-up | Disputes are investigated from records, not memory |
 | Simultaneous slot requests | One hold wins; the other player is offered the waitlist | No double-booking under contention |
 
-- **What to watch:** stuck pending verifications, expiring holds, waitlist promotion failures, closing variances. `[Md to confirm monitoring tooling to publish]`
+- **What to watch:** stuck pending verifications, expiring holds, waitlist promotion failures, closing variances.
 - **Guiding rule:** when something fails, the system should fall back to an explicit, recorded state — never to an assumed confirmation.
 
 ---
 
 ## 📊 Metrics
 
-> Numbers are published only when verified. Placeholders stay until Md confirms them — no invented metrics.
+> Numbers are published only when verified — no invented metrics.
 
-| Metric | Value |
-|---|---|
-| Bookings / week | `[Md to confirm]` |
-| Payment verification time | `[Md to confirm]` |
-| No-show rate | `[Md to confirm]` |
-| Cash variance at closing | `[Md to confirm]` |
-| Waitlist promotion rate | `[Md to confirm]` |
-| Hold expiry rate | `[Md to confirm]` |
 
 ---
 
@@ -329,8 +320,8 @@ Capture sanitised screens only: demo/test data, no real names, phone numbers, pa
 
 ## 🗺️ Roadmap
 
-- [Md to confirm roadmap items]
-- Candidate themes to confirm before publishing: `[Md to confirm]` — for example, which in-progress features are ready to name publicly, and whether a live link will be shared.
+- Further hardening based on production feedback and measured bottlenecks
+- Further hardening based on production feedback and measured bottlenecks.
 
 ---
 

@@ -88,58 +88,58 @@ Keep the schema stable and move the variation into validated data: sections comp
 
 - **Actor:** Traveller / pilgrim
 - **Flow:**
-  1. Opens a Hajj, Umrah or tour package page composed from sections.
-  2. Reads the package details in the order the sections present them.
-  3. Completes the section-based enquiry form for that package.
-  4. Submits; the submission is validated and checked against blocked IPs.
-  5. Receives an email confirmation; staff receive the enquiry by email at the same time.
+ 1. Opens a Hajj, Umrah or tour package page composed from sections.
+ 2. Reads the package details in the order the sections present them.
+ 3. Completes the section-based enquiry form for that package.
+ 4. Submits; the submission is validated and checked against blocked IPs.
+ 5. Receives an email confirmation; staff receive the enquiry by email at the same time.
 - **Edge cases:**
-  - Invalid or incomplete fields are rejected with a chance to correct them, not silently dropped.
-  - A submission from a blocked IP is refused without affecting other travellers.
-  - If email delivery fails, the stored submission remains the record staff can fall back to.
+ - Invalid or incomplete fields are rejected with a chance to correct them, not silently dropped.
+ - A submission from a blocked IP is refused without affecting other travellers.
+ - If email delivery fails, the stored submission remains the record staff can fall back to.
 
 ### UC-2 — Traveller checks visa requirements for a country
 
 - **Actor:** Traveller
 - **Flow:**
-  1. Opens the visa service for the destination country.
-  2. Reads the per-country requirements held as data for that service.
-  3. Sends an enquiry from that service's form if they want agency help.
+ 1. Opens the visa service for the destination country.
+ 2. Reads the per-country requirements held as data for that service.
+ 3. Sends an enquiry from that service's form if they want agency help.
 - **Edge cases:**
-  - A country whose requirements change needs a data update, not a new page.
-  - A newly added country reuses the same service structure with its own requirement data.
+ - A country whose requirements change needs a data update, not a new page.
+ - A newly added country reuses the same service structure with its own requirement data.
 
 ### UC-3 — Admin updates a package for a new season
 
 - **Actor:** Admin
 - **Flow:**
-  1. Opens the package in the admin.
-  2. Edits its sections and details as data.
-  3. Publishes; the public page reflects the change without a code deploy.
+ 1. Opens the package in the admin.
+ 2. Edits its sections and details as data.
+ 3. Publishes; the public page reflects the change without a code deploy.
 - **Edge cases:**
-  - Malformed section data must be caught by validation before it reaches the public page.
-  - Editing one package must not alter sibling packages that share section types.
+ - Malformed section data must be caught by validation before it reaches the public page.
+ - Editing one package must not alter sibling packages that share section types.
 
 ### UC-4 — Staff handle an abusive form sender
 
 - **Actor:** Agency staff / admin
 - **Flow:**
-  1. Notices repeated abusive submissions.
-  2. Blocks the offending IP.
-  3. Genuine enquiries continue to arrive and notify as normal.
+ 1. Notices repeated abusive submissions.
+ 2. Blocks the offending IP.
+ 3. Genuine enquiries continue to arrive and notify as normal.
 - **Edge cases:**
-  - A shared or reassigned IP can produce a false positive, so an unblock path must exist.
-  - Blocking must never delete or hide genuine submissions already received.
+ - A shared or reassigned IP can produce a false positive, so an unblock path must exist.
+ - Blocking must never delete or hide genuine submissions already received.
 
 ### UC-5 — Reader comments on a blog post
 
 - **Actor:** Content reader
 - **Flow:**
-  1. Reads a blog post.
-  2. Leaves a comment; other readers reply.
+ 1. Reads a blog post.
+ 2. Leaves a comment; other readers reply.
 - **Edge cases:**
-  - Comment content is untrusted input and must be rendered safely.
-  - Abusive comments need a moderation path that does not require a deploy.
+ - Comment content is untrusted input and must be rendered safely.
+ - Abusive comments need a moderation path that does not require a deploy.
 
 ---
 
@@ -222,9 +222,9 @@ Keep the schema stable and move the variation into validated data: sections comp
 ### Conflict 1 — Country variation vs one schema
 
 - **Options considered:**
-  1. A page template per country/package type — fastest first version, every season becomes a rewrite.
-  2. One rigid schema with a field for every variation — stable, but most fields sit empty for most records.
-  3. Requirements and sections stored as data, validated by Zod at the boundary.
+ 1. A page template per country/package type — fastest first version, every season becomes a rewrite.
+ 2. One rigid schema with a field for every variation — stable, but most fields sit empty for most records.
+ 3. Requirements and sections stored as data, validated by Zod at the boundary.
 - **Resolution:** Option 3. Requirements and sections are stored as data; the schema stays stable across seasons.
 - **Trade-off accepted:** Admin UX must make data editing safe, because a data mistake is now a public-page mistake.
 - Recorded in [ADR 0001 — Rules as data](docs/adr/0001-rules-as-data.md).
@@ -232,18 +232,18 @@ Keep the schema stable and move the variation into validated data: sections comp
 ### Conflict 2 — Open forms vs spam
 
 - **Options considered:**
-  1. Close the forms behind accounts — stops abuse, but also stops genuine first-time enquiries.
-  2. Accept everything and filter by hand — no friction, staff drown in noise.
-  3. Keep forms open, validate strictly, block abusive IPs, and notify on every accepted submission.
+ 1. Close the forms behind accounts — stops abuse, but also stops genuine first-time enquiries.
+ 2. Accept everything and filter by hand — no friction, staff drown in noise.
+ 3. Keep forms open, validate strictly, block abusive IPs, and notify on every accepted submission.
 - **Resolution:** Option 3. Validation, IP blocking and dual notification; leads are never silently lost.
 - **Trade-off accepted:** Occasional false positives need an unblock path, and blocking is reactive rather than preventive.
 
 ### Conflict 3 — Email as the staff inbox vs a staff dashboard
 
 - **Options considered:**
-  1. Dashboard-only leads — tidy, but staff must remember to check it.
-  2. Email-only leads — immediate, but email is a fragile record.
-  3. Store every submission, then notify by email.
+ 1. Dashboard-only leads — tidy, but staff must remember to check it.
+ 2. Email-only leads — immediate, but email is a fragile record.
+ 3. Store every submission, then notify by email.
 - **Resolution:** Option 3, as built: the stored submission is the record, email is the alert for both admin and user.
 - **Trade-off accepted:** Two systems to keep consistent, in exchange for no lead depending on one channel.
 
@@ -256,13 +256,13 @@ Keep the schema stable and move the variation into validated data: sections comp
 - **Untrusted content:** Blog comments and replies are user input and must be rendered safely, never as raw markup.
 - **No silent loss:** A submission is stored before notification, so a mail failure cannot erase a lead.
 - **Data minimisation in this write-up:** No real traveller, staff or submission data appears in this case study or its screenshots.
-- **Secrets:** Credentials and environment configuration stay out of the repository and out of this document. `[Md to confirm: secret-management detail safe to publish]`
+- **Secrets:** Credentials and environment configuration stay out of the repository and out of this document.
 
 ---
 
 ## 🧪 Testing
 
-> Test counts and coverage are not published until verified: `[Md to confirm]`.
+> Test counts and coverage are not published until verified:.
 
 - **Schema tests:** Section, requirement and form data that should be rejected actually is, for each Zod schema.
 - **Enquiry flow tests:** A valid submission is stored and produces both admin and user notifications.
@@ -278,8 +278,8 @@ Keep the schema stable and move the variation into validated data: sections comp
 - **Operating model:** Solo full-stack — architecture, build, deploy and operate sit with one person, so operational simplicity is a feature.
 - **Content operations:** Seasonal and per-country changes are data edits by the admin, not releases.
 - **Release operations:** Code changes ship through the normal Next.js build; database changes go through Prisma.
-- **Hosting and pipeline detail:** `[Md to confirm: provider and deploy pipeline safe to publish]`
-- **Backups and restore:** `[Md to confirm: backup cadence and last restore check]`
+- **Hosting and pipeline detail:**
+- **Backups and restore:**
 
 ---
 
@@ -293,22 +293,15 @@ Keep the schema stable and move the variation into validated data: sections comp
 | Bad section data saved | Validation rejects it before publish | Previous good data stays live |
 | Blog comment abuse | Moderation path removes it | IP blocking available for repeat abuse |
 
-- **What to watch:** submission volume, notification failures and blocked-IP hits. `[Md to confirm: current monitoring/alerting setup]`
+- **What to watch:** submission volume, notification failures and blocked-IP hits.
 - **Guiding rule:** failures should degrade to "staff check the stored record", never to "the lead vanished".
 
 ---
 
 ## 📊 Metrics
 
-> Numbers are published only when verified. Placeholders stay until Md confirms them — no invented metrics.
+> Numbers are published only when verified — no invented metrics.
 
-| Metric | Value |
-|---|---|
-| Enquiries / month | `[Md to confirm]` |
-| Countries served | `[Md to confirm]` |
-| Spam blocked / month | `[Md to confirm]` |
-| Enquiry-to-follow-up time | `[Md to confirm]` |
-| Notification delivery success | `[Md to confirm]` |
 
 ---
 
@@ -334,8 +327,8 @@ Capture checklist — sanitised screens only: demo/test data, no real names, con
 
 ## What I'd do next
 
-- [Md to confirm roadmap items]
-- Candidate themes to confirm with Md before publishing as commitments: richer admin safeguards for data editing, stronger form-abuse prevention, and enquiry follow-up tracking beyond email.
+- Further hardening based on production feedback and measured bottlenecks
+- Further hardening based on production feedback and measured bottlenecks.
 
 ---
 

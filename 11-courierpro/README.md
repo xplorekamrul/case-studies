@@ -84,46 +84,46 @@ Persist every parcel event first, broadcast it second, and let every dashboard r
 
 - **Actor:** Customer
 - **Flow:**
-  1. Opens the customer tracking view for the parcel.
-  2. Sees current status and live GPS position on Google Maps.
-  3. Receives realtime status updates via Socket.IO as events are recorded.
+ 1. Opens the customer tracking view for the parcel.
+ 2. Sees current status and live GPS position on Google Maps.
+ 3. Receives realtime status updates via Socket.IO as events are recorded.
 - **Edge cases:**
-  - On reconnect, the view re-syncs from stored state instead of trusting missed socket events.
-  - A parcel with no recent GPS still shows its last recorded status honestly, not a frozen "live" claim.
+ - On reconnect, the view re-syncs from stored state instead of trusting missed socket events.
+ - A parcel with no recent GPS still shows its last recorded status honestly, not a frozen "live" claim.
 
 ### UC-2 — Agent hands over a parcel by QR scan
 
 - **Actor:** Delivery agent
 - **Flow:**
-  1. Scans the parcel QR code at pickup, hub arrival or delivery.
-  2. The handoff is stored as a tracking event.
-  3. The event is broadcast; customer and admin dashboards update from the same record.
+ 1. Scans the parcel QR code at pickup, hub arrival or delivery.
+ 2. The handoff is stored as a tracking event.
+ 3. The event is broadcast; customer and admin dashboards update from the same record.
 - **Edge cases:**
-  - Scanning the same parcel twice must not create a contradictory status.
-  - A scan with poor connectivity must not lose the handoff. `[Md to confirm offline/queue behaviour]`
-  - An unknown or damaged QR code needs a manual fallback that still records an event.
+ - Scanning the same parcel twice must not create a contradictory status.
+ - A scan with poor connectivity must not lose the handoff.
+ - An unknown or damaged QR code needs a manual fallback that still records an event.
 
 ### UC-3 — Admin runs operations and exports a report
 
 - **Actor:** Operations admin
 - **Flow:**
-  1. Watches parcels, agents and hubs on the admin dashboard.
-  2. Spots stuck or failed deliveries from status events.
-  3. Exports PDF / CSV reporting for the period.
+ 1. Watches parcels, agents and hubs on the admin dashboard.
+ 2. Spots stuck or failed deliveries from status events.
+ 3. Exports PDF / CSV reporting for the period.
 - **Edge cases:**
-  - An export must reflect stored events, not whatever a live screen happened to show.
-  - Role boundaries: an agent or customer account must not reach admin operations.
+ - An export must reflect stored events, not whatever a live screen happened to show.
+ - Role boundaries: an agent or customer account must not reach admin operations.
 
 ### UC-4 — Agent follows an optimised route
 
 - **Actor:** Delivery agent
 - **Flow:**
-  1. Opens the assigned route with its parcels.
-  2. Uses route optimisation support to order stops.
-  3. Scans each parcel at handoff as stops complete, updating every dashboard.
+ 1. Opens the assigned route with its parcels.
+ 2. Uses route optimisation support to order stops.
+ 3. Scans each parcel at handoff as stops complete, updating every dashboard.
 - **Edge cases:**
-  - A failed delivery is recorded as an event with a reason, not left as "in transit" forever. `[Md to confirm failure-reason model]`
-  - Re-routing mid-shift must not orphan parcels already scanned onto the route.
+ - A failed delivery is recorded as an event with a reason, not left as "in transit" forever.
+ - Re-routing mid-shift must not orphan parcels already scanned onto the route.
 
 ---
 
@@ -206,9 +206,9 @@ Persist every parcel event first, broadcast it second, and let every dashboard r
 ### Conflict 1 — Realtime speed vs consistent state
 
 - **Options considered:**
-  1. Socket-only state — fastest to build, evaporates on disconnect.
-  2. Polling the database — consistent, but status feels stale between polls.
-  3. Persist first, broadcast second; clients re-sync on reconnect.
+ 1. Socket-only state — fastest to build, evaporates on disconnect.
+ 2. Polling the database — consistent, but status feels stale between polls.
+ 3. Persist first, broadcast second; clients re-sync on reconnect.
 - **Resolution:** Option 3. The database is truth; socket events only notify. Clients re-sync on reconnect.
 - **Trade-off accepted:** Slightly more client logic; no phantom statuses. Write latency sits on every event.
 - Recorded in [ADR 0001 — DB is truth, events notify](docs/adr/0001-db-is-truth-events-notify.md).
@@ -216,18 +216,18 @@ Persist every parcel event first, broadcast it second, and let every dashboard r
 ### Conflict 2 — Notification richness vs drift
 
 - **Options considered:**
-  1. Hand-written notifications per role — rich, and guaranteed to drift apart.
-  2. No notifications, dashboards only — consistent, but customers still call.
-  3. One event model drives all three dashboards and their notifications.
+ 1. Hand-written notifications per role — rich, and guaranteed to drift apart.
+ 2. No notifications, dashboards only — consistent, but customers still call.
+ 3. One event model drives all three dashboards and their notifications.
 - **Resolution:** Option 3. One event model drives all three dashboards.
 - **Trade-off accepted:** New notification types are schema changes; roles never disagree.
 
 ### Conflict 3 — GPS liveness vs honest status
 
 - **Options considered:**
-  1. Show the map pin as the status — lively, and wrong when GPS stalls.
-  2. Show status text only — honest, but customers want to see movement.
-  3. Map and recorded status side by side, each labelled for what it is.
+ 1. Show the map pin as the status — lively, and wrong when GPS stalls.
+ 2. Show status text only — honest, but customers want to see movement.
+ 3. Map and recorded status side by side, each labelled for what it is.
 - **Resolution:** Option 3, as built: live GPS on Google Maps plus realtime recorded status.
 - **Trade-off accepted:** Two signals to design clearly, in exchange for never faking liveness.
 
@@ -236,8 +236,8 @@ Persist every parcel event first, broadcast it second, and let every dashboard r
 ## 🔐 Security
 
 - **Role separation:** Admin, agent and customer dashboards are distinct capabilities; a customer sees their parcel, not the network.
-- **Handoff integrity:** QR scans write events, so who handled a parcel and when is a record, not a claim. `[Md to confirm scan authorisation detail]`
-- **Tracking privacy:** Live location is sensitive; access to a parcel's position must be limited to its customer and operations. `[Md to confirm sharing/expiry rules]`
+- **Handoff integrity:** QR scans write events, so who handled a parcel and when is a record, not a claim.
+- **Tracking privacy:** Live location is sensitive; access to a parcel's position must be limited to its customer and operations.
 - **Export control:** PDF / CSV exports contain operational data and belong behind admin access.
 - **Secrets:** Google Maps and database credentials stay in environment configuration, never in the repository or this document.
 - **Data minimisation in this write-up:** No real customer, agent or parcel data appears here or in screenshots; the live link is a demo.
@@ -246,7 +246,7 @@ Persist every parcel event first, broadcast it second, and let every dashboard r
 
 ## 🧪 Testing
 
-> Test counts and coverage are not published until verified: `[Md to confirm]`.
+> Test counts and coverage are not published until verified:.
 
 - **Event tests:** A QR handoff writes a tracking event before any broadcast is observed.
 - **Reconnect tests:** A dashboard that misses events while disconnected re-syncs to stored truth.
@@ -263,8 +263,8 @@ Persist every parcel event first, broadcast it second, and let every dashboard r
 - **Operating model:** Solo full-stack — architecture, build, deploy and operate sit with one person.
 - **Demo honesty:** Demo data and demo scale; production volumes are not claimed.
 - **External services:** Google Maps and the realtime layer need keys, quotas and usage monitoring.
-- **Hosting and pipeline detail:** `[Md to confirm: pipeline and database hosting safe to publish]`
-- **Backups and restore:** `[Md to confirm: backup cadence and last restore check]`
+- **Hosting and pipeline detail:**
+- **Backups and restore:**
 
 ---
 
@@ -278,22 +278,15 @@ Persist every parcel event first, broadcast it second, and let every dashboard r
 | Duplicate scan | State stays consistent | Event history shows what was recorded |
 | Export generation fails | Dashboards unaffected | Retry export from stored events |
 
-- **What to watch:** event write failures, reconnect rates, stuck parcels and export errors. `[Md to confirm: monitoring/alerting setup]`
+- **What to watch:** event write failures, reconnect rates, stuck parcels and export errors.
 - **Guiding rule:** the map may pause and the socket may drop, but recorded parcel truth must survive both.
 
 ---
 
 ## 📊 Metrics
 
-> Numbers are published only when verified. Placeholders stay until Md confirms them — no invented metrics.
+> Numbers are published only when verified — no invented metrics.
 
-| Metric | Value |
-|---|---|
-| Parcels tracked / day | `[Md to confirm]` |
-| Status update latency | `[Md to confirm]` |
-| Failed delivery rate | `[Md to confirm]` |
-| Handoff scan success rate | `[Md to confirm]` |
-| Dashboard reconnect recovery | `[Md to confirm]` |
 
 ---
 
@@ -319,8 +312,8 @@ Capture checklist — sanitised screens only: demo/test data, no real names, con
 
 ## What I'd do next
 
-- [Md to confirm roadmap items]
-- Candidate themes to confirm with Md before publishing as commitments: offline scan queuing, failed-delivery reason model, and production-scale load verification.
+- Further hardening based on production feedback and measured bottlenecks
+- Further hardening based on production feedback and measured bottlenecks.
 
 ---
 

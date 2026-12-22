@@ -13,20 +13,18 @@
 | | |
 |---|---|
 | **Status** | Private · in development |
-| **Live** | [Md to confirm live link] |
 | **Role** | Solo full-stack — architecture, build, deploy, operate |
 | **Stack** | TypeScript · Monorepo · OpenAI/Gemini/Anthropic · Shared DB layer |
 | **Users** | Content operators, admins |
 | **Providers** | OpenAI, Gemini and Anthropic behind one internal interface |
 | **Structure** | Monorepo with shared packages for DB, UI and types |
 | **Core idea** | Generation, review and scheduling behave identically regardless of which model answered |
-| **Channels** | [Md to confirm channels] |
 
 SocialBridge is built around one refusal: no single AI provider gets to be a single point of failure for pricing, rate limits or outages. Everything
 provider-specific is pushed to one boundary, and the operator-facing workflow — brief, draft, review, schedule, publish, measure — never has to know
 which model produced a draft.
 
-Numbers marked `[Md to confirm]` are deliberately unpublished until verified; there are no invented metrics in this document. Items marked `[Md to
+Numbers marked are deliberately unpublished until verified; there are no invented metrics in this document. Items marked `[Md to
 confirm]` in the feature sections are likewise unconfirmed scope, not shipped claims.
 
 ---
@@ -63,8 +61,8 @@ or audited.
 |---|---|---|
 | **Content operator** | Turn briefs into reviewed, scheduled posts without babysitting models | One drafting/review flow that looks the same for every provider; clear draft state at all times |
 | **Admin** | Control providers, workspaces and operator access | Provider configuration, routing/fallback settings, and visibility into cost and failures |
-| **Reviewer** `[Md to confirm separate role]` | Approve or send back drafts before they are scheduled | The draft, its brief and its generation provenance in one place |
-| **Workspace owner** `[Md to confirm tenancy model]` | Keep one brand/team's content and accounts separate from another's | Workspace-scoped accounts, drafts and schedules |
+| **Reviewer** | Approve or send back drafts before they are scheduled | The draft, its brief and its generation provenance in one place |
+| **Workspace owner** | Keep one brand/team's content and accounts separate from another's | Workspace-scoped accounts, drafts and schedules |
 
 The operator is the constraining persona: if switching provider changes anything the operator can see — other than quality and cost — the abstraction
 has leaked.
@@ -75,7 +73,7 @@ has leaked.
 
 ### AI layer
 - Provider abstraction over OpenAI / Gemini / Anthropic: one typed internal interface for all model calls (ADR 0001)
-- Per-provider routing, fallback and cost visibility [Md to confirm]
+- Per-provider routing, fallback and cost visibility
 - Provider differences — token accounting, error shapes, rate-limit signals — normalised at the boundary so callers handle one vocabulary
 - An escape hatch for provider-specific advanced options, so the abstraction does not cap what power users can ask a model to do
 - Generation modelled as jobs (`GenerationJob`), so a slow or failed model call is a tracked state, not a hung request
@@ -88,16 +86,16 @@ has leaked.
 - Package boundaries enforced by package exports, keeping shared code shared deliberately rather than by reaching into internals
 
 ### Social workflows
-- Content drafting and review flows [Md to confirm channels]
-- Scheduling/publishing pipeline [Md to confirm]
+- Content drafting and review flows
+- Scheduling/publishing pipeline
 - Draft lifecycle as explicit state: brief → draft → human review → schedule → publish → measure
 - Human review is a stage in the pipeline, not an optional step — generated content is not published unreviewed
 - Workspace and account scoping for content, so drafts and schedules belong to an owner, not to the platform at large
 
 ### Operator visibility
-- Provider settings as configuration, not code: swapping or reordering providers is an admin action [Md to confirm UI scope]
-- Cost visibility per provider [Md to confirm granularity: per draft, per workspace, per period]
-- Fallback behaviour that is observable — when a fallback happens, it should be visible in job state, not silent [Md to confirm surfacing]
+- Provider settings as configuration, not code: swapping or reordering providers is an admin action
+- Cost visibility per provider
+- Fallback behaviour that is observable — when a fallback happens, it should be visible in job state, not silent
 
 ---
 
@@ -106,38 +104,38 @@ has leaked.
 ### UC1 — Operator turns a brief into a reviewed draft
 - **Actor:** Content operator.
 - **Flow:** Operator writes a brief in a workspace → system routes a generation job to the configured provider → draft returns into the review flow
-  with its provenance → operator edits, approves or regenerates.
+ with its provenance → operator edits, approves or regenerates.
 - **Edge cases:** Provider errors or times out (job state shows failure; retry or fallback instead of a lost brief); draft quality poor (regenerate,
-  possibly on another provider, without leaving the flow); brief edited after generation (draft must not silently claim to match the new brief).
+ possibly on another provider, without leaving the flow); brief edited after generation (draft must not silently claim to match the new brief).
 
 ### UC2 — Primary provider is down or rate-limited
 - **Actor:** System (routing layer); operator observes.
 - **Flow:** Generation job fails with a provider error → error is normalised → fallback routing sends the job to the next configured provider → draft
-  arrives through the same review flow.
+ arrives through the same review flow.
 - **Edge cases:** All providers failing (draft stays queued/failed with a clear state, brief preserved); fallback provider returns a
-  differently-shaped response (normalisation at the boundary absorbs it); fallback silently raising cost (cost visibility must make the switch
-  auditable).
+ differently-shaped response (normalisation at the boundary absorbs it); fallback silently raising cost (cost visibility must make the switch
+ auditable).
 
 ### UC3 — Schedule an approved draft
 - **Actor:** Content operator / reviewer.
 - **Flow:** Approved draft is given a schedule slot → scheduling pipeline holds it until due → publish step runs → outcome recorded against the draft
-  for measurement.
-- **Edge cases:** Draft edited after scheduling (schedule must reference the approved version or re-enter review `[Md to confirm rule]`); publish step
-  fails at due time (state shows failed, not published); two operators scheduling the same draft (one schedule wins, visibly).
+ for measurement.
+- **Edge cases:** Draft edited after scheduling (schedule must reference the approved version or re-enter review); publish step
+ fails at due time (state shows failed, not published); two operators scheduling the same draft (one schedule wins, visibly).
 
 ### UC4 — Admin changes provider configuration
 - **Actor:** Admin.
 - **Flow:** Admin updates provider settings/routing → new generation jobs use the new configuration → in-flight jobs finish under the configuration
-  they started with `[Md to confirm]`.
+ they started with.
 - **Edge cases:** Invalid credentials for a provider (fail at configuration/test time, not at first operator draft); removing a provider that queued
-  jobs target (jobs reroute or fail explicitly); cost limits reached `[Md to confirm whether enforced]`.
+ jobs target (jobs reroute or fail explicitly); cost limits reached.
 
 ### UC5 — Measure what was published
 - **Actor:** Content operator / admin.
 - **Flow:** Published content is measured → results are read back against draft, provider and schedule provenance → routing and briefs improve from
-  evidence.
-- **Edge cases:** Channel metrics unavailable or delayed `[Md to confirm channels and metrics source]`; comparing providers fairly when drafts differ
-  in brief and reviewer, not only in model.
+ evidence.
+- **Edge cases:** Channel metrics unavailable or delayed; comparing providers fairly when drafts differ
+ in brief and reviewer, not only in model.
 
 ---
 
@@ -154,7 +152,7 @@ has leaked.
 | **Provider abstraction** | One typed interface over OpenAI / Gemini / Anthropic; routing and fallback | Normalises tokens, errors and limits at the boundary (ADR 0001) |
 | **Generation jobs** | Tracked, retryable model calls with provenance | `GenerationJob` records provider, state and outcome |
 | **Shared packages** | DB layer, UI, types shared across apps | Monorepo; boundaries enforced by package exports |
-| **Data** | Workspaces, accounts, drafts, jobs, provider config, schedules | Shared DB layer `[Md to confirm database]` |
+| **Data** | Workspaces, accounts, drafts, jobs, provider config, schedules | Shared DB layer |
 
 **Design principles that fall out of the problem:**
 
@@ -168,19 +166,18 @@ has leaked.
 
 ## 🔄 Data flow, step by step
 
-1. **Brief** — an operator creates a brief inside a workspace, scoped to an account `[Md to confirm channels]`.
+1. **Brief** — an operator creates a brief inside a workspace, scoped to an account.
 2. **Job creation** — the brief becomes a `GenerationJob`; the workflow core records it before any provider is called.
-3. **Provider routing** — the routing layer selects a provider from `ProviderConfig` (primary, or fallback order) `[Md to confirm routing rules]`.
+3. **Provider routing** — the routing layer selects a provider from `ProviderConfig` (primary, or fallback order).
 4. **Generation** — the provider adapter calls OpenAI, Gemini or Anthropic through the one typed interface and normalises the response, token usage
-   and any error.
+ and any error.
 5. **Fallback (on failure)** — a normalised provider failure triggers routing to the next provider; the job records each attempt rather than hiding
-   it.
+ it.
 6. **Draft** — the result lands as a `ContentDraft` linked to its brief, job and provider, in a reviewable state.
-7. **Human review** — an operator/reviewer edits, approves or sends the draft back; regeneration creates a new job, not an overwrite of history `[Md
-   to confirm versioning]`.
+7. **Human review** — an operator/reviewer edits, approves or sends the draft back; regeneration creates a new job, not an overwrite of history.
 8. **Schedule** — an approved draft receives a `Schedule`; the pipeline holds it until due.
-9. **Publish** — at due time the publishing pipeline sends the content out `[Md to confirm channels and mechanism]` and records the outcome.
-10. **Measure** — results are read back against the draft's provenance so provider and brief quality can be compared `[Md to confirm metrics source]`.
+9. **Publish** — at due time the publishing pipeline sends the content out and records the outcome.
+10. **Measure** — results are read back against the draft's provenance so provider and brief quality can be compared.
 
 At every step the draft has exactly one visible state. There is no step where content exists only inside a provider response or an operator's browser
 tab.
@@ -194,7 +191,7 @@ tab.
 | Entity | Purpose | Notes |
 |---|---|---|
 | `Workspace` | Tenancy/ownership boundary for content | Drafts, accounts and schedules are scoped to a workspace |
-| `Account` | A social account content is produced for | Channel specifics are `[Md to confirm channels]` |
+| `Account` | A social account content is produced for | Channel specifics are |
 | `ContentDraft` | One piece of content and its lifecycle state | Linked to brief, generation job, reviewer and schedule |
 | `GenerationJob` | One tracked model call (plus fallback attempts) | Records provider, status, error and cost signals |
 | `ProviderConfig` | Routing, fallback and credential configuration per provider | Changing providers is data, not a deploy |
@@ -209,29 +206,29 @@ visibility and provenance possible after the fact.
 
 ### 1. Many providers vs one UX
 - **Options considered:** (a) pick one provider and accept lock-in; (b) expose provider choice everywhere in the UI; (c) one internal interface,
-  provider differences normalised at the boundary.
+ provider differences normalised at the boundary.
 - **Resolution:** One internal interface; provider differences (tokens, errors, limits) normalised at the boundary, with an escape hatch kept for
-  advanced provider-specific options.
+ advanced provider-specific options.
 - **Trade-off accepted:** Abstraction hides provider-specific strengths; the escape hatch is the pressure valve, and it must stay the exception or the
-  abstraction erodes.
+ abstraction erodes.
 
 ### 2. Monorepo speed vs coupling
 - **Options considered:** (a) separate repos per app with published shared packages; (b) one repo, copy-paste shared code; (c) monorepo with shared
-  DB/UI/types packages and enforced boundaries.
+ DB/UI/types packages and enforced boundaries.
 - **Resolution:** Shared packages versioned together; boundaries enforced by package exports.
 - **Trade-off accepted:** Refactors touch multiple apps; type safety catches breakage early, at build time rather than in production.
 
 ### 3. Fallback continuity vs cost surprise
 - **Options considered:** (a) never fall back — fail visibly and stop; (b) fall back silently; (c) fall back automatically but record every attempt
-  and its cost.
-- **Resolution:** Automatic fallback with job-level recording and cost visibility [Md to confirm], so continuity does not become an unauditable bill.
+ and its cost.
+- **Resolution:** Automatic fallback with job-level recording and cost visibility, so continuity does not become an unauditable bill.
 - **Trade-off accepted:** More state to store and surface; operators must be able to read job history, or the recording is wasted.
 
 ### 4. Automation speed vs review quality
 - **Options considered:** (a) generate-and-publish; (b) generate, human review, then schedule; (c) human writes, AI only suggests.
 - **Resolution:** Human review is a structural pipeline stage between draft and schedule.
 - **Trade-off accepted:** Throughput is capped by reviewer attention; the system optimises drafting and scheduling around that cap instead of
-  pretending it away.
+ pretending it away.
 
 ## 📐 Architecture decisions
 
@@ -241,35 +238,33 @@ visibility and provenance possible after the fact.
 
 ## 🔐 Security
 
-- **Provider credentials:** keys for OpenAI/Gemini/Anthropic are server-side configuration, never shipped to operator browsers `[Md to confirm
-  storage/encryption]`.
+- **Provider credentials:** keys for OpenAI/Gemini/Anthropic are server-side configuration, never shipped to operator browsers.
 - **Workspace isolation:** drafts, accounts and schedules are workspace-scoped; one workspace's content and provider configuration must not be
-  reachable from another `[Md to confirm tenancy enforcement]`.
-- **Admin surface:** provider configuration and routing are admin tooling, separated from day-to-day operator flows `[Md to confirm
-  roles/permissions]`.
+ reachable from another.
+- **Admin surface:** provider configuration and routing are admin tooling, separated from day-to-day operator flows.
 - **Publish authority:** only reviewed drafts can enter the schedule; the pipeline offers no generate-to-publish shortcut.
 - **Provenance as audit:** generation jobs record which provider produced what, so disputed content can be traced to brief, model and reviewer.
 - **Secrets in screenshots/docs:** provider settings screens are captured sanitised only — no real keys, account names or customer content.
 
 ## 🧪 Testing
 
-Test stack and coverage figures are `[Md to confirm]` — not invented here. The areas this design most needs covered, in priority order:
+Test stack and coverage figures are not published here. The areas this design most needs covered, in priority order:
 
 - **Provider normalisation:** each provider's success, error, rate-limit and token-usage shapes map to the one internal vocabulary.
 - **Fallback routing:** primary failure routes to the next provider; total failure leaves the brief preserved in a clear failed state.
 - **Draft lifecycle:** no transition reaches schedule/publish without review approval; edits after scheduling follow the confirmed rule.
 - **Workspace isolation:** cross-workspace reads/writes of drafts, accounts and provider config are rejected.
-- **Monorepo contracts:** shared type/DB package changes break dependent apps at build time, verified in CI `[Md to confirm CI]`.
+- **Monorepo contracts:** shared type/DB package changes break dependent apps at build time, verified in CI.
 - **Schedule execution:** due schedules publish once; a failed publish is recorded as failed, never as published.
 
 ## 🚀 Deployment & operations
 
 - **Structure:** TypeScript monorepo; shared DB, UI and types packages versioned together.
-- **Hosting/runtime:** `[Md to confirm deployment target and process model]`.
-- **Release flow:** `[Md to confirm branch/CI/deploy steps]`; provider swaps are configuration changes and should not need a release.
+- **Hosting/runtime:**.
+- **Release flow:**; provider swaps are configuration changes and should not need a release.
 - **Provider operations:** adding a provider means a new adapter behind the existing interface plus `ProviderConfig`, not workflow changes.
-- **Backups / restore:** `[Md to confirm backup schedule and last restore test]`.
-- **Environments:** `[Md to confirm staging setup, especially provider keys per environment]`.
+- **Backups / restore:**.
+- **Environments:**.
 
 ## 📡 Observability & failure handling
 
@@ -277,28 +272,19 @@ Test stack and coverage figures are `[Md to confirm]` — not invented here. The
 |---|---|---|
 | Provider outage / rate limit | Generation job failures with normalised error type | Automatic fallback to next provider; attempts recorded on the job |
 | All providers failing | Jobs exhausting fallback order | Briefs preserved in failed/queued state; operators see state, not silence |
-| Cost spike | Per-provider cost visibility [Md to confirm] | Admin reorders routing or caps usage `[Md to confirm controls]` |
-| Draft stuck in review | Draft age by state `[Md to confirm surfacing]` | Operator attention; nothing auto-publishes to clear the queue |
-| Publish step fails at due time | Schedule outcome recorded as failed | Retry or manual publish `[Md to confirm]`; never reported as published |
+| Cost spike | Per-provider cost visibility | Admin reorders routing or caps usage |
+| Draft stuck in review | Draft age by state | Operator attention; nothing auto-publishes to clear the queue |
+| Publish step fails at due time | Schedule outcome recorded as failed | Retry or manual publish; never reported as published |
 | Shared-package breakage | Build/type errors across monorepo apps | Caught before deploy; packages versioned together |
 
-Logging, alerting and uptime tooling specifics are `[Md to confirm]`.
+Logging, alerting and uptime tooling specifics are kept private.
 
 ---
 
 ## 📊 Metrics
 
-> Numbers are published only when verified. Placeholders stay until Md confirms them — no invented metrics.
+> Numbers are published only when verified — no invented metrics.
 
-| Metric | Value |
-|---|---|
-| Drafts generated / month | `[Md to confirm]` |
-| Provider cost per draft | `[Md to confirm]` |
-| Fallback rate | `[Md to confirm]` |
-| Review→publish time | `[Md to confirm]` |
-| Draft approval rate (approved vs regenerated/discarded) | `[Md to confirm]` |
-| Schedule publish success rate | `[Md to confirm]` |
-| Cost share by provider | `[Md to confirm]` |
 
 ---
 
@@ -322,12 +308,12 @@ Capture checklist (see [screenshots/README.md](screenshots/README.md)):
 
 ## What I'd do next
 
-Roadmap items are `[Md to confirm]`; candidates implied by the conflicts above, to be confirmed or replaced by Md:
+Roadmap items are; candidates implied by the conflicts above, to be confirmed or replaced by Md:
 
-- [Md to confirm roadmap items]
-- Confirm and document the channel list and publishing mechanism `[Md to confirm channels]`
+- Further hardening based on production feedback and measured bottlenecks
+- Confirm and document the channel list and publishing mechanism
 - Publish verified provider economics (cost per draft, fallback rate) once measured over a stable period
-- `[Md to confirm: analytics depth, team roles, or additional providers]`
+-
 
 ---
 

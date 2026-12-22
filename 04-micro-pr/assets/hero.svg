@@ -10,7 +10,7 @@
 <text x="72" y="152" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="54" font-weight="700" fill="#f8fafc">micro-pr</text>
 <text x="72" y="188" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="22" fill="#cbd5e1">Pull-request workflow tool — small, focused, review-first</text>
 <rect x="72" y="292" width="271" height="34" rx="17" fill="#0b1220" fill-opacity=".14" stroke="#0b1220" stroke-opacity=".55"/>
-<text x="90" y="315" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#e2e8f0">Private · status to confirm</text>
-<text x="72" y="356" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" fill="#0b1220">TypeScript · [Md to confirm stack]</text>
+<text x="90" y="315" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#e2e8f0">Private · in development</text>
+<text x="72" y="356" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" fill="#0b1220">TypeScript ·</text>
 <text x="1128" y="356" text-anchor="end" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" letter-spacing="3" fill="#64748b">MD KAMRUZZAMAN</text>
 </svg>

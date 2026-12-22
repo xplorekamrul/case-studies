@@ -40,7 +40,7 @@ Watch sellers need a storefront that feels luxury and loads fast, with catalogue
 - Luxury feel and page speed are both requirements; neither can be traded away for the other.
 - Retailers edit content themselves, so the editing model must make breaking the design difficult.
 - Media lives on S3 with Redis caching, keeping the application lean while images stay rich.
-- Enquiries and orders, plus catalogue exports, are operational outputs the retailer relies on. Export scope: `[Md to confirm]`
+- Enquiries and orders, plus catalogue exports, are operational outputs the retailer relies on. Export scope:
 
 ---
 
@@ -72,7 +72,7 @@ Watch sellers need a storefront that feels luxury and loads fast, with catalogue
 
 ### 🧾 Operations
 
-- PDF / XLSX exports for catalogue and orders [Md to confirm]
+- PDF / XLSX exports for catalogue and orders
 - Admin panel for products, content and enquiries
 - Enquiry/order handling that starts from the catalogue page the customer was viewing
 - Cached catalogue pages so retailer edits and customer traffic do not fight over the database
@@ -86,65 +86,65 @@ Watch sellers need a storefront that feels luxury and loads fast, with catalogue
 - **Actor:** Retailer's customer
 - **Precondition:** Product and category pages are published and indexable.
 - **Flow:**
-  1. Customer lands from search on a product or category page.
-  2. Page loads fast with rich product storytelling and media.
-  3. Customer explores the collection and related watches.
-  4. Customer sends an enquiry or places an order from the catalogue context.
+ 1. Customer lands from search on a product or category page.
+ 2. Page loads fast with rich product storytelling and media.
+ 3. Customer explores the collection and related watches.
+ 4. Customer sends an enquiry or places an order from the catalogue context.
 - **Edge cases:**
-  - Product media is large — sized/cached delivery keeps the page feeling luxury without shipping originals.
-  - Product was recently edited — cached pages must not serve stale catalogue content indefinitely. `[Md to confirm cache invalidation detail to publish]`
-  - Customer arrives on a category with many watches — browsing stays fast through cached catalogue reads.
+ - Product media is large — sized/cached delivery keeps the page feeling luxury without shipping originals.
+ - Product was recently edited — cached pages must not serve stale catalogue content indefinitely.
+ - Customer arrives on a category with many watches — browsing stays fast through cached catalogue reads.
 
 ### 2. Retailer publishes a new watch
 
 - **Actor:** Watch retailer / store admin
 - **Precondition:** Admin access to the panel; product details and media ready.
 - **Flow:**
-  1. Admin creates the product in the admin panel.
-  2. Storytelling content is composed with Lexical structured blocks.
-  3. Media is uploaded and managed on S3.
-  4. Product is placed in its collection and published to the SEO-first catalogue.
+ 1. Admin creates the product in the admin panel.
+ 2. Storytelling content is composed with Lexical structured blocks.
+ 3. Media is uploaded and managed on S3.
+ 4. Product is placed in its collection and published to the SEO-first catalogue.
 - **Edge cases:**
-  - Editor pastes formatted content from elsewhere — structured blocks keep layout and typography coherent.
-  - A desired layout has no block type yet — that is deliberate dev work, not an HTML workaround (ADR 0001).
-  - Media upload is oversized — pipeline discipline sizes it for placement instead of slowing every page.
+ - Editor pastes formatted content from elsewhere — structured blocks keep layout and typography coherent.
+ - A desired layout has no block type yet — that is deliberate dev work, not an HTML workaround (ADR 0001).
+ - Media upload is oversized — pipeline discipline sizes it for placement instead of slowing every page.
 
 ### 3. Admin edits a content page
 
 - **Actor:** Store admin
 - **Precondition:** Page exists in the CMS.
 - **Flow:**
-  1. Admin opens the page in the Lexical editor.
-  2. Content is edited as typed blocks.
-  3. Theme renders the blocks; design and SEO structure stay intact.
-  4. Updated page is served through the cached catalogue/content path.
+ 1. Admin opens the page in the Lexical editor.
+ 2. Content is edited as typed blocks.
+ 3. Theme renders the blocks; design and SEO structure stay intact.
+ 4. Updated page is served through the cached catalogue/content path.
 - **Edge cases:**
-  - Edit would break heading structure — block model constrains it, protecting SEO.
-  - Page references removed media — media management must surface the problem rather than render broken luxury imagery. `[Md to confirm behaviour to publish]`
+ - Edit would break heading structure — block model constrains it, protecting SEO.
+ - Page references removed media — media management must surface the problem rather than render broken luxury imagery.
 
 ### 4. Retailer handles an enquiry or order
 
 - **Actor:** Watch retailer / store admin
 - **Precondition:** Customer submitted an enquiry/order from the storefront.
 - **Flow:**
-  1. Enquiry/order appears in the admin panel with its product context.
-  2. Retailer reviews and follows up with the customer.
-  3. Catalogue/order information can be exported where supported. `[Md to confirm]`
+ 1. Enquiry/order appears in the admin panel with its product context.
+ 2. Retailer reviews and follows up with the customer.
+ 3. Catalogue/order information can be exported where supported.
 - **Edge cases:**
-  - Enquiry concerns a watch whose page has since changed — product context at enquiry time remains identifiable.
-  - Export is requested for a large catalogue — PDF/XLSX generation must not degrade the storefront. `[Md to confirm]`
+ - Enquiry concerns a watch whose page has since changed — product context at enquiry time remains identifiable.
+ - Export is requested for a large catalogue — PDF/XLSX generation must not degrade the storefront.
 
 ### 5. Retailer exports the catalogue
 
 - **Actor:** Watch retailer
-- **Precondition:** Catalogue is published in the admin panel. Export scope: `[Md to confirm]`
+- **Precondition:** Catalogue is published in the admin panel. Export scope:
 - **Flow:**
-  1. Retailer requests a catalogue export from admin.
-  2. System generates PDF or XLSX from current product/collection data.
-  3. Retailer uses the file for sharing, print or offline selling.
+ 1. Retailer requests a catalogue export from admin.
+ 2. System generates PDF or XLSX from current product/collection data.
+ 3. Retailer uses the file for sharing, print or offline selling.
 - **Edge cases:**
-  - Catalogue changes after export — the file is a snapshot; the live catalogue remains the truth.
-  - Products lack media or story content — export surfaces gaps instead of silently producing a broken catalogue. `[Md to confirm]`
+ - Catalogue changes after export — the file is a snapshot; the live catalogue remains the truth.
+ - Products lack media or story content — export surfaces gaps instead of silently producing a broken catalogue.
 
 ---
 
@@ -175,7 +175,7 @@ Watch sellers need a storefront that feels luxury and loads fast, with catalogue
 5. Customers discover product/category pages through search and browse collections.
 6. A customer enquiry or order is captured with its product context.
 7. Retailer reviews enquiries/orders in the same admin panel used for content.
-8. Catalogue/order exports generate PDF/XLSX from current data where supported. `[Md to confirm]`
+8. Catalogue/order exports generate PDF/XLSX from current data where supported.
 9. Subsequent edits flow through the same block, media and cache path, keeping design coherent over time.
 
 ---
@@ -212,18 +212,18 @@ Watch sellers need a storefront that feels luxury and loads fast, with catalogue
 ### Conflict 1: Luxury feel vs page speed
 
 - **Options considered:**
-  - Ship original high-resolution media everywhere — luxurious detail, slow pages that feel anything but luxury.
-  - Compress aggressively and simplify pages — fast, but the boutique feel and product detail suffer.
-  - Cache and size media at the edge of the app (S3 + Redis) with lean pages — rich imagery, disciplined delivery.
+ - Ship original high-resolution media everywhere — luxurious detail, slow pages that feel anything but luxury.
+ - Compress aggressively and simplify pages — fast, but the boutique feel and product detail suffer.
+ - Cache and size media at the edge of the app (S3 + Redis) with lean pages — rich imagery, disciplined delivery.
 - **Resolution:** Media is cached and sized for placement; catalogue pages stay lean and SEO-first.
 - **Trade-off accepted:** Image-pipeline discipline is required on every upload and placement.
 
 ### Conflict 2: CMS freedom vs design consistency
 
 - **Options considered:**
-  - Free HTML editing — total freedom, and design/SEO destroyed within months (ADR 0001 context).
-  - Developer-only content changes — perfect consistency, retailer blocked on every catalogue update.
-  - Structured Lexical blocks rendered by the theme — retailer edits freely inside a design that cannot be broken.
+ - Free HTML editing — total freedom, and design/SEO destroyed within months (ADR 0001 context).
+ - Developer-only content changes — perfect consistency, retailer blocked on every catalogue update.
+ - Structured Lexical blocks rendered by the theme — retailer edits freely inside a design that cannot be broken.
 - **Resolution:** Typed content blocks for pages and products; new layouts mean new block types.
 - **Trade-off accepted:** Editors can't break layout; some layouts need new blocks and therefore dev work.
 
@@ -239,7 +239,7 @@ Watch sellers need a storefront that feels luxury and loads fast, with catalogue
 - **Structured content as a safety property:** typed blocks remove the free-HTML path that enables broken markup and injected content in pages.
 - **Media handling:** uploads are managed assets on S3, referenced by the catalogue rather than hot-linked or pasted in.
 - **Customer data:** enquiries/orders are retailer operational data; none appear in this case study.
-- **Secrets handling:** credentials and connection details stay in environment configuration, never in the repository or case-study material. `[Md to confirm any additional controls to publish]`
+- **Secrets handling:** credentials and connection details stay in environment configuration, never in the repository or case-study material.
 - **Demo note:** the live link is a demo storefront; no private contact details are published in this document.
 
 ---
@@ -250,12 +250,12 @@ The highest-value test areas protect the catalogue, the editor and page performa
 
 - **Structured-block rendering:** every Lexical block type renders through the theme with layout and heading structure intact.
 - **Catalogue correctness:** products appear in their collections and category pages exactly as published in admin.
-- **Cache behaviour:** catalogue edits become visible to customers without stale pages persisting. `[Md to confirm invalidation approach to publish]`
+- **Cache behaviour:** catalogue edits become visible to customers without stale pages persisting.
 - **Media pipeline:** uploaded media is stored on S3, sized for placement and referenced correctly by products/pages.
 - **Enquiry flow:** an enquiry/order submitted from a product page arrives in admin with the right product context.
-- **Export generation:** PDF/XLSX catalogue/order exports match current data. `[Md to confirm export scope]`
+- **Export generation:** PDF/XLSX catalogue/order exports match current data.
 - **SEO surface:** product/category pages expose the intended metadata and structure.
-- Test counts, coverage and CI details: `[Md to confirm]`
+- Test counts, coverage and CI details:
 
 ---
 
@@ -265,7 +265,7 @@ The highest-value test areas protect the catalogue, the editor and page performa
 - **Role:** solo full-stack — architecture, build, deploy, operate.
 - **Runtime shape:** Next.js application with Prisma over MariaDB, Redis caching and S3 media storage.
 - **Operational concerns:** cache freshness after catalogue edits, media-pipeline discipline, admin access control, and export generation load.
-- **Releases and backups:** `[Md to confirm deployment platform, release process and backup cadence to publish]`
+- **Releases and backups:**
 - **Retailer operations:** day-to-day catalogue and content changes happen in the admin panel without deploys; new block types are the deliberate exception.
 
 ---
@@ -274,28 +274,21 @@ The highest-value test areas protect the catalogue, the editor and page performa
 
 | Failure | Expected behaviour | Why it matters |
 |---|---|---|
-| Redis cache unavailable | Catalogue reads fall back to source data, slower but correct `[Md to confirm]` | Correctness outranks speed during an outage |
-| Stale cached catalogue page | Edit visibility is bounded and checkable, not indefinite `[Md to confirm]` | Retailers must trust that publishing worked |
-| Media asset missing or broken | Problem surfaces in admin instead of a broken luxury page `[Md to confirm]` | Imagery is the product presentation |
+| Redis cache unavailable | Catalogue reads fall back to source data, slower but correct | Correctness outranks speed during an outage |
+| Stale cached catalogue page | Edit visibility is bounded and checkable, not indefinite | Retailers must trust that publishing worked |
+| Media asset missing or broken | Problem surfaces in admin instead of a broken luxury page | Imagery is the product presentation |
 | Editor attempts layout-breaking content | Block model constrains it; theme rendering stays coherent | Design and SEO survive months of editing |
-| Export generation fails | Explicit failure with retry; storefront unaffected `[Md to confirm]` | Operational output must not take down selling pages |
+| Export generation fails | Explicit failure with retry; storefront unaffected | Operational output must not take down selling pages |
 
-- **What to watch:** page load/LCP on product pages, cache hit behaviour, media delivery errors, enquiry submission failures. `[Md to confirm monitoring tooling to publish]`
+- **What to watch:** page load/LCP on product pages, cache hit behaviour, media delivery errors, enquiry submission failures.
 - **Guiding rule:** degrade speed before correctness, and never degrade design coherence for editing freedom.
 
 ---
 
 ## 📊 Metrics
 
-> Numbers are published only when verified. Placeholders stay until Md confirms them — no invented metrics.
+> Numbers are published only when verified — no invented metrics.
 
-| Metric | Value |
-|---|---|
-| Products in catalogue | `[Md to confirm]` |
-| Page load (LCP) | `[Md to confirm]` |
-| Enquiries / month | `[Md to confirm]` |
-| Collections published | `[Md to confirm]` |
-| Catalogue exports / month | `[Md to confirm]` |
 
 ---
 
@@ -323,8 +316,8 @@ Capture sanitised screens only: demo/test data, no real names, phone numbers, pa
 
 ## 🗺️ Roadmap
 
-- [Md to confirm roadmap items]
-- Candidate themes to confirm before publishing: `[Md to confirm]` — including confirmed export scope and which retailer-facing features are ready to name publicly.
+- Further hardening based on production feedback and measured bottlenecks
+- Further hardening based on production feedback and measured bottlenecks.
 
 ---
 

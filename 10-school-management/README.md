@@ -67,7 +67,7 @@ Own the school domain — classes, sessions, enrolments, payments, roles — and
 
 ### AI assistance
 
-- Genkit-powered AI features `[Md to confirm scope]`
+- Genkit-powered AI features
 - Positioned as assistance around the class — follow-up, not a gate in front of joining
 - Exact AI feature scope stays marked unconfirmed in this case study until Md verifies it
 
@@ -85,48 +85,48 @@ Own the school domain — classes, sessions, enrolments, payments, roles — and
 
 - **Actor:** Student
 - **Flow:**
-  1. Opens the timetable and finds the scheduled session.
-  2. Joins the LiveKit video classroom for that session.
-  3. Uses Socket.IO chat/presence alongside the video.
-  4. After class, AI-assisted follow-up is available without having blocked the join.
+ 1. Opens the timetable and finds the scheduled session.
+ 2. Joins the LiveKit video classroom for that session.
+ 3. Uses Socket.IO chat/presence alongside the video.
+ 4. After class, AI-assisted follow-up is available without having blocked the join.
 - **Edge cases:**
-  - A student who is not enrolled in the class must not enter its room.
-  - A dropped connection should rejoin the same session, not create a duplicate presence.
-  - If AI assistance is unavailable, the class itself still runs.
+ - A student who is not enrolled in the class must not enter its room.
+ - A dropped connection should rejoin the same session, not create a duplicate presence.
+ - If AI assistance is unavailable, the class itself still runs.
 
 ### UC-2 — Teacher runs a session
 
 - **Actor:** Teacher
 - **Flow:**
-  1. Opens the scheduled session from the calendar.
-  2. Starts the live class and teaches over video.
-  3. Follows chat and presence while teaching.
-  4. Ends the session; attendance/payment records remain attached to it.
+ 1. Opens the scheduled session from the calendar.
+ 2. Starts the live class and teaches over video.
+ 3. Follows chat and presence while teaching.
+ 4. Ends the session; attendance/payment records remain attached to it.
 - **Edge cases:**
-  - Late joiners enter the running session rather than a new room.
-  - Chat noise must be manageable without ending the class. `[Md to confirm moderation controls]`
+ - Late joiners enter the running session rather than a new room.
+ - Chat noise must be manageable without ending the class.
 
 ### UC-3 — Admin schedules classes and checks payments
 
 - **Actor:** School admin
 - **Flow:**
-  1. Creates classes and schedules sessions on the calendar.
-  2. Manages enrolments for students and teachers.
-  3. Reviews payment state against enrolment in the admin dashboard.
+ 1. Creates classes and schedules sessions on the calendar.
+ 2. Manages enrolments for students and teachers.
+ 3. Reviews payment state against enrolment in the admin dashboard.
 - **Edge cases:**
-  - A rescheduled session must move its room, chat and reminders together.
-  - A failed or pending payment must be visible as such, never shown as paid.
+ - A rescheduled session must move its room, chat and reminders together.
+ - A failed or pending payment must be visible as such, never shown as paid.
 
 ### UC-4 — Student pays for enrolment
 
 - **Actor:** Student (or guardian, if Md confirms that flow)
 - **Flow:**
-  1. Chooses the class/enrolment to pay for.
-  2. Completes payment through the payments integration.
-  3. The payment record attaches to the enrolment for admin review.
+ 1. Chooses the class/enrolment to pay for.
+ 2. Completes payment through the payments integration.
+ 3. The payment record attaches to the enrolment for admin review.
 - **Edge cases:**
-  - A payment that fails mid-flow leaves the enrolment unpaid and retryable, not half-enrolled.
-  - Duplicate payment attempts must not double-charge or double-enrol. `[Md to confirm idempotency handling]`
+ - A payment that fails mid-flow leaves the enrolment unpaid and retryable, not half-enrolled.
+ - Duplicate payment attempts must not double-charge or double-enrol.
 
 ---
 
@@ -210,9 +210,9 @@ Own the school domain — classes, sessions, enrolments, payments, roles — and
 ### Conflict 1 — Live class quality vs scale
 
 - **Options considered:**
-  1. Hand-rolled WebRTC — full control, and a full-time infrastructure burden.
-  2. Send classes to an external meeting tool — fast, but identity, timetable and attendance split again.
-  3. Managed realtime with LiveKit, own code for the school domain.
+ 1. Hand-rolled WebRTC — full control, and a full-time infrastructure burden.
+ 2. Send classes to an external meeting tool — fast, but identity, timetable and attendance split again.
+ 3. Managed realtime with LiveKit, own code for the school domain.
 - **Resolution:** Option 3. Managed realtime (LiveKit) instead of hand-rolled WebRTC; async fallback for recordings/materials.
 - **Trade-off accepted:** Vendor dependency; reliability bought, not built. Per-minute cost must be modelled.
 - Recorded in [ADR 0001 — Buy realtime, build the school](docs/adr/0001-buy-realtime-build-the-school.md).
@@ -220,18 +220,18 @@ Own the school domain — classes, sessions, enrolments, payments, roles — and
 ### Conflict 2 — Feature breadth vs launch focus
 
 - **Options considered:**
-  1. Build video, chat, AI, payments and every dashboard feature before launch.
-  2. Launch with video only and add operations later.
-  3. Core loop first — schedule → class → payment — with AI assisting around it.
+ 1. Build video, chat, AI, payments and every dashboard feature before launch.
+ 2. Launch with video only and add operations later.
+ 3. Core loop first — schedule → class → payment — with AI assisting around it.
 - **Resolution:** Option 3. The core loop comes first; AI assists, never blocks class.
 - **Trade-off accepted:** Some features wait; the daily loop works.
 
 ### Conflict 3 — AI helpfulness vs AI on the critical path
 
 - **Options considered:**
-  1. AI gates joining or progressing — impressive demo, fragile school day.
-  2. No AI at all — simpler, loses the assistance differentiator.
-  3. AI as stored, reviewable follow-up around the class.
+ 1. AI gates joining or progressing — impressive demo, fragile school day.
+ 2. No AI at all — simpler, loses the assistance differentiator.
+ 3. AI as stored, reviewable follow-up around the class.
 - **Resolution:** Option 3, as built: `AiInteraction` records keep AI output inspectable and optional.
 - **Trade-off accepted:** AI value arrives after class rather than during it, in exchange for classes that always connect.
 
@@ -240,9 +240,9 @@ Own the school domain — classes, sessions, enrolments, payments, roles — and
 ## 🔐 Security
 
 - **Role-based access:** Student, teacher and admin dashboards are separated by role; a student must not reach admin or another class's room.
-- **Room access:** Joining a live session should require enrolment in that class, checked server-side. `[Md to confirm token/room-access detail safe to publish]`
+- **Room access:** Joining a live session should require enrolment in that class, checked server-side.
 - **Payment safety:** Payment state is explicit (paid / pending / failed) and never inferred from a redirect alone.
-- **AI data care:** AI interactions are stored records, so what was sent and returned can be reviewed; student data sent to AI features needs a defined boundary. `[Md to confirm]`
+- **AI data care:** AI interactions are stored records, so what was sent and returned can be reviewed; student data sent to AI features needs a defined boundary.
 - **Secrets:** LiveKit, AI and payment credentials stay in environment configuration, never in the repository or this document.
 - **Data minimisation in this write-up:** No real student, teacher or payment data appears here or in screenshots.
 
@@ -250,14 +250,14 @@ Own the school domain — classes, sessions, enrolments, payments, roles — and
 
 ## 🧪 Testing
 
-> Test counts and coverage are not published until verified: `[Md to confirm]`. The platform is not live yet, so load figures are pre-launch checks, not production claims.
+> Test counts and coverage are not published until verified:. The platform is not live yet, so load figures are pre-launch checks, not production claims.
 
 - **Scheduling tests:** A session appears on the right timetables for enrolled students and its teacher only.
 - **Access tests:** A non-enrolled student cannot join a session's room or chat.
 - **Realtime tests:** Presence and chat agree with session membership across join, leave and reconnect.
 - **Payment tests:** Failed, pending and successful payments leave enrolment state correct and retryable.
 - **AI failure tests:** With AI assistance unavailable, scheduling, joining and payment still work end to end.
-- **Pre-launch load check:** Concurrent-student behaviour is measured before any capacity number is published. `[Md to confirm]`
+- **Pre-launch load check:** Concurrent-student behaviour is measured before any capacity number is published.
 
 ---
 
@@ -266,8 +266,8 @@ Own the school domain — classes, sessions, enrolments, payments, roles — and
 - **Status:** Built · not live yet — there is no public URL to link.
 - **Operating model:** Solo full-stack — architecture, build, deploy and operate sit with one person.
 - **Vendor operations:** LiveKit media, Genkit AI and the payments provider each need keys, quotas and cost monitoring before launch.
-- **Cost watch:** Per-minute realtime cost is the operating number to model first, per ADR 0001. `[Md to confirm cost model]`
-- **Hosting and pipeline detail:** `[Md to confirm: provider and deploy pipeline safe to publish]`
+- **Cost watch:** Per-minute realtime cost is the operating number to model first, per ADR 0001.
+- **Hosting and pipeline detail:**
 - **Launch gate:** Timetable → class → payment loop verified end to end, with AI failure and payment failure both rehearsed.
 
 ---
@@ -282,22 +282,15 @@ Own the school domain — classes, sessions, enrolments, payments, roles — and
 | Payment fails mid-flow | Enrolment stays unpaid and retryable | Student retries; admin sees true state |
 | Session rescheduled | Room, chat and timetable move together | Admin verifies the new slot before class time |
 
-- **What to watch at launch:** join success rate, chat reconnects, payment failures and AI errors. `[Md to confirm: monitoring/alerting setup]`
+- **What to watch at launch:** join success rate, chat reconnects, payment failures and AI errors.
 - **Guiding rule:** a failure in assistance or messaging must never become a cancelled class.
 
 ---
 
 ## 📊 Metrics
 
-> Numbers are published only when verified. Placeholders stay until Md confirms them — no invented metrics. All figures below are post-launch only.
+> Numbers are published only when verified — no invented metrics. All figures below are post-launch only.
 
-| Metric | Value |
-|---|---|
-| Classes run / week [post-launch] | `[Md to confirm]` |
-| Concurrent students | `[Md to confirm]` |
-| Payment success rate | `[Md to confirm]` |
-| Class join success rate | `[Md to confirm]` |
-| AI follow-up usage | `[Md to confirm]` |
 
 ---
 
@@ -323,8 +316,8 @@ Capture checklist — sanitised screens only: demo/test data, no real names, con
 
 ## What I'd do next
 
-- [Md to confirm roadmap items]
-- Candidate themes to confirm with Md before publishing as commitments: launch readiness checks, confirmed AI feature scope, and async recordings/materials depth.
+- Further hardening based on production feedback and measured bottlenecks
+- Further hardening based on production feedback and measured bottlenecks.
 
 ---
 

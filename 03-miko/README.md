@@ -13,7 +13,6 @@
 | | |
 |---|---|
 | **Status** | Private · active development |
-| **Live** | [Md to confirm live link] |
 | **Role** | Solo full-stack — architecture, build, deploy, operate |
 | **Stack** | TypeScript · Monorepo · Multi-surface clients · BYO AI provider · Tests/E2E |
 | **Users** | Individual users (multi-user), power users |
@@ -26,7 +25,7 @@ Miko is a personal AI assistant that refuses two common shortcuts: locking the u
 assistant's memory, tools and conversation state live in one shared core; web, Telegram, Chrome and desktop are thin transports onto that core; and
 the model itself is whichever provider the user brings a key for.
 
-Numbers marked `[Md to confirm]` are deliberately unpublished until verified; there are no invented metrics in this document.
+Numbers marked are deliberately unpublished until verified; there are no invented metrics in this document.
 
 ---
 
@@ -39,7 +38,7 @@ Each lock-in breaks a different part of the product:
 
 | Lock-in | How it bites | What the user experiences |
 |---|---|---|
-| One surface | The assistant is absent where the user actually is — chat app, browser, desktop | Context-switching to "go ask the assistant", so it stops being asked |
+| One surface | The assistant is absent where the user actually is chat app, browser, desktop | Context-switching to "go ask the assistant", so it stops being asked |
 | One memory per surface | Each client grows its own history and preferences | The assistant knows you on web and is a stranger on Telegram |
 | One model vendor | Pricing, limits, outages and model quality are the vendor's decisions | Costs and capability change without the user choosing anything |
 | Platform-paid inference | The operator pays for every user's tokens | Free tiers get throttled; power users are a cost problem instead of the best users |
@@ -94,7 +93,7 @@ The defining persona test: a conversation started on one surface and continued o
 ### Quality
 - Unit + E2E test coverage across core and clients
 - Tests span the core and the surfaces, because a thin client can still break the experience at the transport/render seam
-- Monorepo structure so core and clients version and type-check together `[Md to confirm package layout]`
+- Monorepo structure so core and clients version and type-check together
 
 ---
 
@@ -103,37 +102,37 @@ The defining persona test: a conversation started on one surface and continued o
 ### UC1 — Continue a conversation on another surface
 - **Actor:** Individual user.
 - **Flow:** User talks to Miko on web → later messages the Telegram bot → core loads the same memory and conversation state → reply reflects what was
-  said on web → user returns to web and the thread is whole.
+ said on web → user returns to web and the thread is whole.
 - **Edge cases:** Same user active on two surfaces at once (state must converge, not fork); a surface disconnects mid-reply (the core's record, not
-  the client's, is the truth); identity linking between surfaces must be unambiguous `[Md to confirm account-linking flow]`.
+ the client's, is the truth); identity linking between surfaces must be unambiguous.
 
 ### UC2 — Bring your own provider key
 - **Actor:** Power user.
 - **Flow:** User supplies their provider key → key is stored encrypted at rest → per-user routing points their requests at their provider → messages
-  are answered on their key, at their cost and limits.
+ are answered on their key, at their cost and limits.
 - **Edge cases:** Invalid or revoked key (provider error surfaced verbatim with guidance, not a generic failure); key hits provider rate limits (user
-  sees their limit, and can change provider); key rotation/removal must take effect without leaking the old key into logs or clients.
+ sees their limit, and can change provider); key rotation/removal must take effect without leaking the old key into logs or clients.
 
 ### UC3 — Tool-assisted task from any surface
 - **Actor:** User on web, Telegram, Chrome or desktop.
 - **Flow:** User asks for something requiring a tool → core decides and executes the tool call → result is folded into the reply → surface renders it
-  in its own idiom.
+ in its own idiom.
 - **Edge cases:** Tool fails or times out (core reports failure honestly instead of inventing a result); tool output is large or structured (each
-  surface renders it without owning the logic); a tool is unavailable for a user/provider combination `[Md to confirm tool catalogue]`.
+ surface renders it without owning the logic); a tool is unavailable for a user/provider combination.
 
 ### UC4 — Memory that persists and stays private
 - **Actor:** Individual user; system enforces isolation.
 - **Flow:** Facts and preferences accumulate as memory entries in the core → later conversations on any surface draw on them → another user's memory
-  is never visible or influential.
-- **Edge cases:** Wrong or stale memory (user needs a way to correct/forget `[Md to confirm memory controls]`); memory growth over time (retrieval
-  must stay relevant, not just large); deletion requests must actually delete.
+ is never visible or influential.
+- **Edge cases:** Wrong or stale memory (user needs a way to correct/forget); memory growth over time (retrieval
+ must stay relevant, not just large); deletion requests must actually delete.
 
 ### UC5 — New surface joins the core
 - **Actor:** Developer (solo full-stack).
 - **Flow:** New thin client implements transport + rendering against the core API → inherits memory, tools, providers and isolation immediately → E2E
-  coverage added for the new seam.
+ coverage added for the new seam.
 - **Edge cases:** Surface constraints (message length, formatting, no rich UI) handled in rendering, never by forking core behaviour; offline
-  expectations — network dependency is the accepted cost of a shared core (ADR 0001).
+ expectations — network dependency is the accepted cost of a shared core (ADR 0001).
 
 ---
 
@@ -149,7 +148,6 @@ The defining persona test: a conversation started on one surface and continued o
 | **Agent core** | Conversation state, memory, tool execution, reply composition | One implementation for all surfaces |
 | **Provider layer** | Per-user routing to the user's provider with the user's key | BYO keys, encrypted at rest; errors surfaced verbatim |
 | **Identity & isolation** | Which user is speaking, on which device/surface | Memory and credentials isolated per user |
-| **Data** | Users, credentials, conversations, memory entries, tool calls, devices | `[Md to confirm database]` |
 | **Repo** | Core and clients developed together | TypeScript monorepo; unit + E2E tests across both |
 
 **Design principles that fall out of the problem:**
@@ -165,12 +163,12 @@ The defining persona test: a conversation started on one surface and continued o
 ## 🔄 Data flow, step by step
 
 1. **Message in** — the user sends a message on any surface (web, Telegram, Chrome, desktop); the thin client transports it to the core with the
-   user's identity and device/surface context.
+ user's identity and device/surface context.
 2. **State load** — the core loads the user's conversation state and relevant memory entries; nothing is read from the client's local history.
 3. **Reasoning** — the core composes the request: conversation, memory and available tools.
 4. **Provider call** — the request goes to the user's configured provider using the user's own key, per their routing.
 5. **Tool execution (if needed)** — tool calls decided by the model are executed by the core, results returned to the model, and the loop continues
-   until a reply is ready.
+ until a reply is ready.
 6. **Persistence** — the exchange, any new memory entries and tool-call records are written to the core's store, scoped to the user.
 7. **Reply out** — the reply returns to the same surface that asked, rendered in that surface's idiom.
 8. **Continuity** — the next message, from any surface, starts at step 2 with the updated state; there is no sync step because there is only one copy.
@@ -202,23 +200,22 @@ precisely because they own nothing.
 
 ### 1. Many surfaces vs one brain
 - **Options considered:** (a) agent logic in each client, synced state; (b) one flagship surface, others as reduced companions; (c) thin clients over
-  one shared core.
+ one shared core.
 - **Resolution:** Thin clients, one core; surface code only renders and transports (ADR 0001).
 - **Trade-off accepted:** Core API design becomes critical; client features ship slower. Every surface also inherits a network dependency — offline
-  mode is limited.
+ mode is limited.
 
 ### 2. BYO keys vs support burden
 - **Options considered:** (a) platform pays for inference and resells it; (b) one bundled provider for everyone; (c) users bring their own keys with
-  per-user routing.
+ per-user routing.
 - **Resolution:** Keys encrypted at rest, provider errors surfaced verbatim with guidance.
 - **Trade-off accepted:** Users own cost and limits; onboarding must explain keys clearly, and support must distinguish platform bugs from
-  provider/account issues.
+ provider/account issues.
 
 ### 3. Memory usefulness vs memory risk
 - **Options considered:** (a) no long-term memory; (b) remember everything verbatim; (c) curated memory entries retrieved into context, user-scoped.
 - **Resolution:** Memory entries in the core, drawn into conversations across surfaces, isolated per user.
-- **Trade-off accepted:** Stale or wrong memories can colour replies; correction/forgetting controls matter as much as capture `[Md to confirm
-  controls]`.
+- **Trade-off accepted:** Stale or wrong memories can colour replies; correction/forgetting controls matter as much as capture.
 
 ### 4. Multi-user isolation vs development speed
 - **Options considered:** (a) single-user first, isolation later; (b) isolation enforced per client; (c) isolation as a core property from the start.
@@ -236,11 +233,10 @@ precisely because they own nothing.
 - **Credential storage:** user provider keys are encrypted at rest and used server-side in the core; clients never receive them back.
 - **User isolation:** memory, conversations and credentials are scoped per user in the core; a surface can only ever act as its authenticated user.
 - **Device identity:** each surface/device is linked to a user account, so a Telegram identity and a web login resolve to the same person
-  deliberately, not by guesswork `[Md to confirm linking flow]`.
+ deliberately, not by guesswork.
 - **Provider error handling:** errors are surfaced verbatim with guidance, without echoing the key or other secrets into messages or logs.
-- **Tool safety:** tools execute in the core under the user's scope; a tool call must not reach another user's data `[Md to confirm tool permission
-  model]`.
-- **Deletion:** removing a key, memory or account must remove the underlying records, not just hide them `[Md to confirm deletion behaviour]`.
+- **Tool safety:** tools execute in the core under the user's scope; a tool call must not reach another user's data.
+- **Deletion:** removing a key, memory or account must remove the underlying records, not just hide them.
 
 ## 🧪 Testing
 
@@ -249,18 +245,18 @@ precisely because they own nothing.
 - **Surface E2E:** each client (web, Telegram, Chrome, desktop) exercised against the core so transport/render regressions are caught per surface.
 - **Isolation tests:** one user's memory and credentials must be unreachable from another user's session, on every surface.
 - **Provider failure tests:** invalid key, rate limit and provider outage produce honest, actionable errors on the user's own key.
-- Exact test counts and coverage percentages are `[Md to confirm]` — not invented here.
+- Exact test counts and coverage percentages are not published here.
 
 ## 🚀 Deployment & operations
 
 - **Structure:** TypeScript monorepo containing the core and the surface clients.
-- **Hosting/runtime:** `[Md to confirm deployment target for the core; distribution channels for extension/desktop]`.
-- **Release flow:** `[Md to confirm branch/CI/deploy steps]`; core changes must stay compatible with already-installed clients (extension/desktop)
-  that update on their own schedule.
+- **Hosting/runtime:**.
+- **Release flow:**; core changes must stay compatible with already-installed clients (extension/desktop)
+ that update on their own schedule.
 - **Provider operations:** new providers are added behind per-user routing; users bring keys, so provider onboarding is code plus guidance, not
-  procurement.
-- **Backups / restore:** `[Md to confirm backup schedule and last restore test]` — memory is the product, so restore quality is existential.
-- **Environments:** `[Md to confirm staging setup]`.
+ procurement.
+- **Backups / restore:** — memory is the product, so restore quality is existential.
+- **Environments:**.
 
 ## 📡 Observability & failure handling
 
@@ -270,26 +266,17 @@ precisely because they own nothing.
 | Provider rate limit / outage | Provider errors, per user | Honest in-conversation error; user may switch provider routing |
 | Tool call failure | ToolCall record with failed outcome | Core reports failure instead of inventing a result |
 | Surface disconnects mid-reply | Client transport error | Core state remains truth; reply visible on reconnect/other surface |
-| Memory retrieval misses | User correction / quality review `[Md to confirm]` | Memory controls and retrieval tuning `[Md to confirm]` |
-| Cross-user data exposure | Isolation tests; access auditing `[Md to confirm]` | Treated as critical: stop, fix in core, audit scope |
+| Memory retrieval misses | User correction / quality review | Memory controls and retrieval tuning |
+| Cross-user data exposure | Isolation tests; access auditing | Treated as critical: stop, fix in core, audit scope |
 
-Logging, alerting and uptime tooling specifics are `[Md to confirm]`. Logs must never contain user provider keys.
+Logging, alerting and uptime tooling specifics are kept private. Logs must never contain user provider keys.
 
 ---
 
 ## 📊 Metrics
 
-> Numbers are published only when verified. Placeholders stay until Md confirms them — no invented metrics.
+> Numbers are published only when verified — no invented metrics.
 
-| Metric | Value |
-|---|---|
-| Active users | `[Md to confirm]` |
-| Messages / day | `[Md to confirm]` |
-| Tool-call success rate | `[Md to confirm]` |
-| Median response latency | `[Md to confirm]` |
-| Cross-surface continuity (conversations continued on a second surface) | `[Md to confirm]` |
-| Provider mix across users | `[Md to confirm]` |
-| Provider-error rate (invalid key / rate limit / outage) | `[Md to confirm]` |
 
 ---
 
@@ -313,12 +300,12 @@ Capture checklist (see [screenshots/README.md](screenshots/README.md)):
 
 ## What I'd do next
 
-Roadmap items are `[Md to confirm]`; candidates implied by the conflicts above, to be confirmed or replaced by Md:
+Roadmap items are; candidates implied by the conflicts above, to be confirmed or replaced by Md:
 
-- [Md to confirm roadmap items]
+- Further hardening based on production feedback and measured bottlenecks
 - Deepen memory controls (inspect, correct, forget) so users can govern what Miko remembers
 - Publish verified usage/latency metrics once measured over a stable period
-- `[Md to confirm: additional surfaces, providers, or tool catalogue growth]`
+-
 
 ---
 

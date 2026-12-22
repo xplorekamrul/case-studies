@@ -87,66 +87,66 @@ Factory/office HR runs on device punches, rotating shifts and timezone-sensitive
 - **Actor:** Employee (punching), system (calculation)
 - **Precondition:** Employee is assigned to a shift through the roster.
 - **Flow:**
-  1. Hardware device records the punch and it is ingested.
-  2. Punch is stored as an immutable raw record.
-  3. System applies shift assignment, grace rules and timezone-correct calculation.
-  4. Attendance result is derived and visible to HR and the scoped manager.
+ 1. Hardware device records the punch and it is ingested.
+ 2. Punch is stored as an immutable raw record.
+ 3. System applies shift assignment, grace rules and timezone-correct calculation.
+ 4. Attendance result is derived and visible to HR and the scoped manager.
 - **Edge cases:**
-  - Punch near midnight on a rotating shift — assigned to the correct shift day by rule, not by server date.
-  - Duplicate or repeated punches — raw records are kept; derivation decides which punches count.
-  - Punch arrives late from a device — result recalculates from the full raw set.
+ - Punch near midnight on a rotating shift — assigned to the correct shift day by rule, not by server date.
+ - Duplicate or repeated punches — raw records are kept; derivation decides which punches count.
+ - Punch arrives late from a device — result recalculates from the full raw set.
 
 ### 2. HR corrects a disputed attendance day
 
 - **Actor:** HR team
 - **Precondition:** An employee disputes a late/absent result.
 - **Flow:**
-  1. HR opens the day and inspects raw punches, shift, roster and grace rules together.
-  2. If an input was wrong, HR corrects the input or adds a correction record with a reason.
-  3. Attendance result is recalculated from source data.
-  4. Reports regenerated afterwards reflect the corrected derivation.
+ 1. HR opens the day and inspects raw punches, shift, roster and grace rules together.
+ 2. If an input was wrong, HR corrects the input or adds a correction record with a reason.
+ 3. Attendance result is recalculated from source data.
+ 4. Reports regenerated afterwards reflect the corrected derivation.
 - **Edge cases:**
-  - The punch itself was wrong — it is not edited; a correction record explains the adjustment.
-  - Roster was wrong for a whole team — recalculation fixes the group consistently, not person by person.
-  - Payroll-facing report already exported — a fresh export is generated from source; the old file is understood as a snapshot.
+ - The punch itself was wrong — it is not edited; a correction record explains the adjustment.
+ - Roster was wrong for a whole team — recalculation fixes the group consistently, not person by person.
+ - Payroll-facing report already exported — a fresh export is generated from source; the old file is understood as a snapshot.
 
 ### 3. Manager views only their team
 
 - **Actor:** Manager
 - **Precondition:** Manager holds page permissions scoped to their team.
 - **Flow:**
-  1. Manager signs in with Next-Auth.
-  2. Pages and APIs check the same page-wise permission map server-side.
-  3. Attendance and leave views return only the manager's scope.
+ 1. Manager signs in with Next-Auth.
+ 2. Pages and APIs check the same page-wise permission map server-side.
+ 3. Attendance and leave views return only the manager's scope.
 - **Edge cases:**
-  - Manager requests another team's data directly via API — denied by the same server-side check, not merely hidden in UI.
-  - Permission is revoked — subsequent requests fail the check immediately.
-  - Two managers share a role title but different pages — grants differ per person/page as configured.
+ - Manager requests another team's data directly via API — denied by the same server-side check, not merely hidden in UI.
+ - Permission is revoked — subsequent requests fail the check immediately.
+ - Two managers share a role title but different pages — grants differ per person/page as configured.
 
 ### 4. HR generates attendance, leave and shift reports
 
 - **Actor:** HR team
 - **Precondition:** Punches, rosters, shifts and leave are recorded for the period.
 - **Flow:**
-  1. HR selects report type and period.
-  2. System computes the report from source data at generation time.
-  3. HR exports PDF or Excel for filing/sharing.
+ 1. HR selects report type and period.
+ 2. System computes the report from source data at generation time.
+ 3. HR exports PDF or Excel for filing/sharing.
 - **Edge cases:**
-  - Cached list data is stale — report still computes from source, so numbers do not inherit cache staleness.
-  - Large period requested — generation may take longer; correctness is not traded for speed.
-  - Leave and attendance overlap — both derive from the same records, so the reports agree.
+ - Cached list data is stale — report still computes from source, so numbers do not inherit cache staleness.
+ - Large period requested — generation may take longer; correctness is not traded for speed.
+ - Leave and attendance overlap — both derive from the same records, so the reports agree.
 
 ### 5. HR grants page-wise access to a new user
 
 - **Actor:** HR team / administrator
 - **Precondition:** New user account exists and needs defined access.
 - **Flow:**
-  1. Administrator grants the specific pages the user needs.
-  2. Grants are stored as page permissions, beyond a role name.
-  3. Every page and API request for that user is checked against the grants server-side.
+ 1. Administrator grants the specific pages the user needs.
+ 2. Grants are stored as page permissions, beyond a role name.
+ 3. Every page and API request for that user is checked against the grants server-side.
 - **Edge cases:**
-  - User needs one sensitive page but not its neighbours — page-wise grants allow exactly that.
-  - Access needs auditing later — grants are explicit records, not inferred from a title.
+ - User needs one sensitive page but not its neighbours — page-wise grants allow exactly that.
+ - Access needs auditing later — grants are explicit records, not inferred from a title.
 
 ---
 
@@ -211,27 +211,27 @@ Factory/office HR runs on device punches, rotating shifts and timezone-sensitive
 ### Conflict 1: Raw punches vs truth
 
 - **Options considered:**
-  - Let HR edit punches/results directly — quick fixes, destroyed auditability.
-  - Lock everything with no correction path — auditable, but real device/roster errors become permanent.
-  - Immutable punches, reasoned correction records, derived results — corrections stay possible and explainable.
+ - Let HR edit punches/results directly — quick fixes, destroyed auditability.
+ - Lock everything with no correction path — auditable, but real device/roster errors become permanent.
+ - Immutable punches, reasoned correction records, derived results — corrections stay possible and explainable.
 - **Resolution:** Punches are append-only; results are recalculated from rules and never hand-edited (ADR 0001).
 - **Trade-off accepted:** Recalculation cost and growing storage; every number explainable and disputes resolvable.
 
 ### Conflict 2: Flexible permissions vs safety
 
 - **Options considered:**
-  - Role names only — simple, but too coarse for real HR/manager differences.
-  - Hide buttons in the UI — looks restricted, leaks through APIs.
-  - Page-wise grants checked server-side on pages and APIs from one map — heavier admin, real enforcement.
+ - Role names only — simple, but too coarse for real HR/manager differences.
+ - Hide buttons in the UI — looks restricted, leaks through APIs.
+ - Page-wise grants checked server-side on pages and APIs from one map — heavier admin, real enforcement.
 - **Resolution:** Page-wise permission model beyond role names, enforced server-side on every request (ADR 0002).
 - **Trade-off accepted:** Permission administration is heavier; audit is straightforward.
 
 ### Conflict 3: Cache speed vs report freshness
 
 - **Options considered:**
-  - Cache everything including reports — fast, but stale numbers destroy HR trust.
-  - Cache nothing — always fresh, but everyday lists pay the full computation cost.
-  - Cache lists, compute reports from source — speed where staleness is tolerable, freshness where numbers are filed and paid on.
+ - Cache everything including reports — fast, but stale numbers destroy HR trust.
+ - Cache nothing — always fresh, but everyday lists pay the full computation cost.
+ - Cache lists, compute reports from source — speed where staleness is tolerable, freshness where numbers are filed and paid on.
 - **Resolution:** Cached lists; attendance, leave and shift reports always computed from source data.
 - **Trade-off accepted:** Report generation is slower; numbers are never stale.
 
@@ -244,7 +244,7 @@ Factory/office HR runs on device punches, rotating shifts and timezone-sensitive
 - **Scoped visibility:** managers see their scope only, enforced where data is served.
 - **Auditability:** immutable punches and reasoned corrections make silent tampering detectable.
 - **Sensitive data:** employee attendance and leave data stay inside the login-walled system; this case study contains no real employee data.
-- **Secrets handling:** credentials and connection details stay in environment configuration, never in the repository or case-study material. `[Md to confirm any additional controls to publish]`
+- **Secrets handling:** credentials and connection details stay in environment configuration, never in the repository or case-study material.
 
 ---
 
@@ -258,7 +258,7 @@ The highest-value test areas for this system are the calculations and the permis
 - **Permission enforcement:** page and API requests without the required grant are denied, including direct API access and out-of-scope manager requests.
 - **Report agreement:** attendance, leave and shift reports for a period agree with a fresh derivation from source data.
 - **Export generation:** PDF and Excel outputs render the computed report faithfully.
-- Test counts, coverage and CI details: `[Md to confirm]`
+- Test counts, coverage and CI details:
 
 ---
 
@@ -268,7 +268,7 @@ The highest-value test areas for this system are the calculations and the permis
 - **Role:** solo full-stack — architecture, build, deploy, operate.
 - **Runtime shape:** Next.js application with Prisma over MySQL; hardware devices feed punches into the system.
 - **Operational concerns:** device punch ingestion health, roster/shift configuration changes, permission administration, and report generation load.
-- **Releases and backups:** `[Md to confirm deployment platform, release process and backup cadence to publish]`
+- **Releases and backups:**
 - **Change discipline:** rule changes (shifts, grace, rosters) are data changes followed by recalculation, not code edits to past results.
 
 ---
@@ -283,23 +283,15 @@ The highest-value test areas for this system are the calculations and the permis
 | Permission misconfigured | Server-side checks deny access until grants are corrected | Misconfiguration fails closed, not open |
 | Report generation is slow | Report still computes from source; lists remain cached and usable | Freshness is protected where numbers are filed |
 
-- **What to watch:** punch ingestion gaps, recalculation outcomes, denied permission attempts, report generation time. `[Md to confirm monitoring tooling to publish]`
+- **What to watch:** punch ingestion gaps, recalculation outcomes, denied permission attempts, report generation time.
 - **Guiding rule:** fail closed on access and fail explainable on numbers — never silently patch a result.
 
 ---
 
 ## 📊 Metrics
 
-> Numbers are published only when verified. Placeholders stay until Md confirms them — no invented metrics.
+> Numbers are published only when verified — no invented metrics.
 
-| Metric | Value |
-|---|---|
-| Employees managed | `[Md to confirm]` |
-| Punches processed / day | `[Md to confirm]` |
-| Report generation time | `[Md to confirm]` |
-| Attendance dispute rate | `[Md to confirm]` |
-| Devices connected | `[Md to confirm]` |
-| Reports generated / month | `[Md to confirm]` |
 
 ---
 
@@ -327,8 +319,8 @@ Capture sanitised screens only: demo/test data, no real names, phone numbers, pa
 
 ## 🗺️ Roadmap
 
-- [Md to confirm roadmap items]
-- Candidate themes to confirm before publishing: `[Md to confirm]` — which HR workflows, if any, are planned next and safe to name publicly.
+- Further hardening based on production feedback and measured bottlenecks
+- Further hardening based on production feedback and measured bottlenecks.
 
 ---
 

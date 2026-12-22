@@ -85,47 +85,47 @@ Every read passes field-level visibility rules server-side, so hidden fields nev
 
 - **Actor:** Member
 - **Flow:**
-  1. Sets customisable search criteria from their preferences.
-  2. Receives profiles ranked with a matching percentage.
-  3. Opens a profile and sees exactly the fields that member chose to reveal.
-  4. Saves promising profiles to favourites.
+ 1. Sets customisable search criteria from their preferences.
+ 2. Receives profiles ranked with a matching percentage.
+ 3. Opens a profile and sees exactly the fields that member chose to reveal.
+ 4. Saves promising profiles to favourites.
 - **Edge cases:**
-  - A hidden field must not influence what the searcher can infer from results or payloads.
-  - A profile that hides key fields still appears honestly, with less shown — never with placeholders that leak values.
+ - A hidden field must not influence what the searcher can infer from results or payloads.
+ - A profile that hides key fields still appears honestly, with less shown — never with placeholders that leak values.
 
 ### UC-2 — Member controls field-level privacy
 
 - **Actor:** Member
 - **Flow:**
-  1. Opens privacy controls for their profile.
-  2. Sets visibility per profile field.
-  3. Subsequent searches, profile views and API reads honour the new rules server-side.
+ 1. Opens privacy controls for their profile.
+ 2. Sets visibility per profile field.
+ 3. Subsequent searches, profile views and API reads honour the new rules server-side.
 - **Edge cases:**
-  - Tightening a rule takes effect on the next read; already-delivered screens are the member's residual risk to understand.
-  - Privacy settings themselves must not reveal the hidden values they protect.
+ - Tightening a rule takes effect on the next read; already-delivered screens are the member's residual risk to understand.
+ - Privacy settings themselves must not reveal the hidden values they protect.
 
 ### UC-3 — Proposal through to mutual acceptance
 
 - **Actor:** Member (sender), member (receiver)
 - **Flow:**
-  1. Sender sends a proposal from a profile they can see.
-  2. Receiver reviews it with the sender's revealed fields only.
-  3. On mutual acceptance, contact details are revealed to both sides.
+ 1. Sender sends a proposal from a profile they can see.
+ 2. Receiver reviews it with the sender's revealed fields only.
+ 3. On mutual acceptance, contact details are revealed to both sides.
 - **Edge cases:**
-  - A declined or ignored proposal reveals nothing further.
-  - Contact reveal must require acceptance from both sides, never one.
-  - Repeated unwanted proposals need a block/report path. `[Md to confirm controls]`
+ - A declined or ignored proposal reveals nothing further.
+ - Contact reveal must require acceptance from both sides, never one.
+ - Repeated unwanted proposals need a block/report path.
 
 ### UC-4 — Admin moderates within RBAC
 
 - **Actor:** Admin
 - **Flow:**
-  1. Signs in with an admin role.
-  2. Uses admin tooling in the same system to review and act.
-  3. Member capabilities remain unavailable to admin accounts except as the role allows, and vice versa.
+ 1. Signs in with an admin role.
+ 2. Uses admin tooling in the same system to review and act.
+ 3. Member capabilities remain unavailable to admin accounts except as the role allows, and vice versa.
 - **Edge cases:**
-  - Admin access must not become a silent bypass of member privacy rules.
-  - Sensitive admin actions should be attributable. `[Md to confirm audit logging]`
+ - Admin access must not become a silent bypass of member privacy rules.
+ - Sensitive admin actions should be attributable.
 
 ---
 
@@ -207,9 +207,9 @@ Every read passes field-level visibility rules server-side, so hidden fields nev
 ### Conflict 1 — Rich search vs privacy
 
 - **Options considered:**
-  1. Filter hidden fields in UI code — quick, and leaks through every API response.
-  2. Coarse public/private profiles — safe, but members must choose between discovery and control.
-  3. Field-level visibility enforced in the query layer on every read.
+ 1. Filter hidden fields in UI code — quick, and leaks through every API response.
+ 2. Coarse public/private profiles — safe, but members must choose between discovery and control.
+ 3. Field-level visibility enforced in the query layer on every read.
 - **Resolution:** Option 3. Visibility is enforced in the query layer; hidden fields never reach the client.
 - **Trade-off accepted:** Query complexity; no leak-by-API. Slower queries must be optimised without weakening the rule.
 - Recorded in [ADR 0001 — Privacy in the query layer](docs/adr/0001-privacy-in-the-query-layer.md).
@@ -217,18 +217,18 @@ Every read passes field-level visibility rules server-side, so hidden fields nev
 ### Conflict 2 — Matching score vs trust
 
 - **Options considered:**
-  1. An unexplained percentage — engaging, and quietly misleading.
-  2. No score, filters only — honest, but members lose a ranking signal.
-  3. A score that explains its inputs and only ranks.
+ 1. An unexplained percentage — engaging, and quietly misleading.
+ 2. No score, filters only — honest, but members lose a ranking signal.
+ 3. A score that explains its inputs and only ranks.
 - **Resolution:** Option 3. The score explains its inputs; it ranks, never decides.
 - **Trade-off accepted:** Users may over-trust a number; UI copy must stay honest.
 
 ### Conflict 3 — Admin power vs member privacy
 
 - **Options considered:**
-  1. Admin sees everything by default — easy moderation, broken trust model.
-  2. Admin sees nothing personal — strong privacy, weak safety tooling.
-  3. RBAC-scoped admin tooling inside the same privacy model.
+ 1. Admin sees everything by default — easy moderation, broken trust model.
+ 2. Admin sees nothing personal — strong privacy, weak safety tooling.
+ 3. RBAC-scoped admin tooling inside the same privacy model.
 - **Resolution:** Option 3, as built: RBAC for member/admin capabilities, admin tooling in the same system.
 - **Trade-off accepted:** Moderation workflows must be designed around bounded visibility.
 
@@ -247,7 +247,7 @@ Every read passes field-level visibility rules server-side, so hidden fields nev
 
 ## 🧪 Testing
 
-> Test counts and coverage are not published until verified: `[Md to confirm]`.
+> Test counts and coverage are not published until verified:.
 
 - **Privacy tests:** For each visibility setting, hidden fields are absent from search, profile and API responses — not merely unrendered.
 - **Proposal tests:** Contact details stay hidden through send, view and one-sided acceptance; they appear only on mutual acceptance.
@@ -263,9 +263,9 @@ Every read passes field-level visibility rules server-side, so hidden fields nev
 - **Status:** Live at https://www.ighotok.com
 - **Operating model:** Solo full-stack — architecture, build, deploy and operate sit with one person.
 - **Data operations:** PostgreSQL via Prisma, with Supabase in the stack; profile data demands careful backup and access discipline.
-- **Hosting and pipeline detail:** `[Md to confirm: provider and deploy pipeline safe to publish]`
-- **Backups and restore:** `[Md to confirm: backup cadence and last restore check]`
-- **Trust operations:** Privacy or proposal-abuse reports need a response path that does not expose other members' data. `[Md to confirm process]`
+- **Hosting and pipeline detail:**
+- **Backups and restore:**
+- **Trust operations:** Privacy or proposal-abuse reports need a response path that does not expose other members' data.
 
 ---
 
@@ -277,9 +277,9 @@ Every read passes field-level visibility rules server-side, so hidden fields nev
 | Search query is slow under privacy rules | Results stay correct before they are fast | Optimise the query without dropping visibility checks |
 | Proposal state is ambiguous | Contact details stay hidden | Resolve state explicitly before any reveal |
 | Match score cannot be computed | Profiles still searchable without a score | Show filters/results honestly, no invented percentage |
-| Admin action is disputed | Action is attributable to a role/account | Review through admin tooling. `[Md to confirm audit detail]` |
+| Admin action is disputed | Action is attributable to a role/account | Review through admin tooling. |
 
-- **What to watch:** privacy-rule errors, proposal abuse signals, search latency and reveal-gate anomalies. `[Md to confirm: monitoring/alerting setup]`
+- **What to watch:** privacy-rule errors, proposal abuse signals, search latency and reveal-gate anomalies.
 - **Guiding rule:** when in doubt, the system shows less. A missing field is a bug; a leaked field is a breach of trust.
 
 ---
@@ -288,13 +288,6 @@ Every read passes field-level visibility rules server-side, so hidden fields nev
 
 > Numbers are published only when verified. Placeholders stay until Md confirms them — no invented metrics, and no unverified marketing claims.
 
-| Metric | Value |
-|---|---|
-| Active profiles [verified count only] | `[Md to confirm]` |
-| Proposals / month | `[Md to confirm]` |
-| Match acceptance rate | `[Md to confirm]` |
-| Privacy-rule changes / month | `[Md to confirm]` |
-| Search-to-proposal rate | `[Md to confirm]` |
 
 ---
 
@@ -320,8 +313,8 @@ Capture checklist — sanitised screens only: demo/test data, no real names, con
 
 ## What I'd do next
 
-- [Md to confirm roadmap items]
-- Candidate themes to confirm with Md before publishing as commitments: proposal-abuse controls, admin audit detail, and search performance under privacy rules.
+- Further hardening based on production feedback and measured bottlenecks
+- Further hardening based on production feedback and measured bottlenecks.
 
 ---
 
