@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" viewBox="0 0 1200 380" role="img" aria-label="micro-pr case study">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a1120"/><stop offset=".6" stop-color="#101b31"/><stop offset="1" stop-color="#0a1120"/></linearGradient>
+<radialGradient id="glow" cx=".85" cy=".2" r=".55"><stop offset="0" stop-color="#0b1220" stop-opacity=".28"/><stop offset="1" stop-color="#0b1220" stop-opacity="0"/></radialGradient>
+<pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M44 0H0V44" fill="none" stroke="#fff" stroke-opacity=".045"/></pattern></defs>
+<rect width="1200" height="380" fill="url(#bg)"/><rect width="1200" height="380" fill="url(#grid)"/><rect width="1200" height="380" fill="url(#glow)"/>
+<g stroke="#0b1220" stroke-opacity=".4" fill="none" stroke-width="1.5" stroke-dasharray="5 8"><path d="M800 330 C920 240 1010 270 1140 140"><animate attributeName="stroke-dashoffset" from="130" to="0" dur="7s" repeatCount="indefinite"/></path><path d="M760 70 C900 130 1020 70 1150 210"><animate attributeName="stroke-dashoffset" from="0" to="130" dur="9s" repeatCount="indefinite"/></path></g>
+<g fill="#0b1220"><circle cx="1010" cy="185" r="5"><animate attributeName="r" values="4;8;4" dur="2.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.35;1" dur="2.6s" repeatCount="indefinite"/></circle><circle cx="1100" cy="120" r="4"><animate attributeName="opacity" values=".3;1;.3" dur="3.2s" repeatCount="indefinite"/></circle><circle cx="905" cy="275" r="4"><animate attributeName="opacity" values="1;.3;1" dur="3.8s" repeatCount="indefinite"/></circle></g>
+<text x="72" y="66" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" letter-spacing="4" fill="#0b1220">CASE STUDY 04 / 12</text>
+<rect x="72" y="84" width="64" height="4" rx="2" fill="#0b1220"/>
+<text x="72" y="152" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="54" font-weight="700" fill="#f8fafc">micro-pr</text>
+<text x="72" y="188" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="22" fill="#cbd5e1">Pull-request workflow tool — small, focused, review-first</text>
+<rect x="72" y="292" width="271" height="34" rx="17" fill="#0b1220" fill-opacity=".14" stroke="#0b1220" stroke-opacity=".55"/>
+<text x="90" y="315" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#e2e8f0">Private · status to confirm</text>
+<text x="72" y="356" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" fill="#0b1220">TypeScript · [Md to confirm stack]</text>
+<text x="1128" y="356" text-anchor="end" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" letter-spacing="3" fill="#64748b">MD KAMRUZZAMAN</text>
+</svg>
