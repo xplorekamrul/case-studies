@@ -17,7 +17,7 @@ Production systems I designed, built and operate. Most of the code is private �
 | # | Project | What it is | Status |
 |---:|---|---|---|
 | 1 | <img src="./01-newspaper/assets/icon.svg" width="28"/> [The Bangladesh Standard](01-newspaper/README.md) | Bilingual AI newsroom — publishing, verification and distribution operated as one system | Live · operated daily |
-| 2 | <img src="./02-socialbridge/assets/icon.svg" width="28"/> [SocialBridge](02-socialbridge/README.md) | Multi-provider AI social platform built as a monorepo | Private · in development |
+| 2 | <img src="./02-socialbridge/assets/icon.svg" width="28"/> [SocialBridge](02-socialbridge/README.md) | Social scheduler, unified inbox & CRM — 9 networks | **Live** · [social.thebangladeshstandard.com](https://social.thebangladeshstandard.com) |
 | 3 | <img src="./03-miko/assets/icon.svg" width="28"/> [Miko](03-miko/README.md) | Personal AI assistant across web, Telegram, Chrome and desktop — bring your own provider | Private · active development |
 
 ---
@@ -26,8 +26,8 @@ Production systems I designed, built and operate. Most of the code is private �
 
 | # | Project | What it is | Status |
 |---:|---|---|---|
-| 4 | <img src="./04-micro-pr/assets/icon.svg" width="28"/> [micro-pr](04-micro-pr/README.md) | Pull-request workflow tool — small, focused, review-first | Private |
-| 5 | <img src="./05-turf/assets/icon.svg" width="28"/> [Turf](05-turf/README.md) | Turf booking with manual-payment verification, waitlists and auditable cash closing | Private · more features in progress |
+| 4 | <img src="./04-micro-pr/assets/icon.svg" width="28"/> [micro-pr](04-micro-pr/README.md) | MyMiko PR operations platform — 15 modules, agency/client/publisher portals | **Live** · [pr.thebangladeshstandard.com](https://pr.thebangladeshstandard.com/)
+| 5 | <img src="./05-turf/assets/icon.svg" width="28"/> [Turf](05-turf/README.md) | Matuail Elite Sports turf booking — payment verification, waitlists, cash closing | **Live** · [matuailsports.com](https://matuailsports.com/) |
 | 6 | <img src="./06-hrplus/assets/icon.svg" width="28"/> [HRplus — Musea Foods](06-hrplus/README.md) | HRIS where hardware punches, shifts and page-wise permissions must agree | Live (login-walled) |
 | 7 | <img src="./07-eduplus/assets/icon.svg" width="28"/> [EduPlus](07-eduplus/README.md) | Education operations platform — maps, QR, documents and guided workflows | Private |
 

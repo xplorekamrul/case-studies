@@ -6,19 +6,37 @@
 
 # ⚽ Turf
 
-> Turf booking with manual-payment verification, waitlists and auditable cash closing
+> Matuail Elite Sports — football & box-cricket turf booking with manual-payment verification, waitlists and auditable cash closing
+
+**🌐 Live:** [matuailsports.com](https://matuailsports.com/)
+
+![Animated live booking flow](./assets/live-flow.svg)
 
 ## 🎯 At a glance
 
 | | |
 |---|---|
-| **Status** | Private · more features in progress |
+| **Status** | **Live** — Matuail Elite Sports, Jatrabari–Demra, Dhaka · more features in progress |
 | **Role** | Solo full-stack — architecture, build, deploy, operate |
 | **Stack** | Next.js · TypeScript · BullMQ · Redis · Tests |
 | **Users** | Players, turf owners, counter staff |
 | **Domain** | Local sports-turf slot booking and manual mobile-payment operations |
 | **Core promise** | A slot is only confirmed when its payment is verified, and every money movement can be traced at closing |
 | **Case-study scope** | Sanitised engineering case study — architecture and decisions only, no client code or data |
+
+
+## 🌐 Live venue — verified 2026-12-23
+
+**Matuail Elite Sports** — 9,000 sq ft (120 × 75 ft) net-enclosed artificial turf in Matuail, Dhaka. 7-a-side football and box cricket on the same slot, floodlit, open daily 6:00 AM – 12:00 AM.
+
+- ⏱️ **90-minute slots**, priced by day/time band: ৳1,500 (Mon–Thu morning) to ৳3,300 (Fri–Sat night); Sunday flat ৳2,250
+- 🔒 **15-minute slot hold** while the player pays — conflict-safe, then released
+- 💳 **25% advance (min ৳500)** by bKash / Nagad / Rocket Send Money with TrxID + receipt photo; balance at the ground
+- ✅ **Verification & confirmation** typically within 30 minutes, money receipt by email
+- 📋 **Waitlist** — email the moment a booked slot frees up
+- 🌧️ **Rain policy** — full refund or free reschedule when play is impossible
+- 🏟️ **Facilities** — floodlights, changing room, washroom, drinking water, parking, seating, first aid, CCTV, free Wi-Fi
+- 📚 **SEO content built in** — box-cricket rules guide, online-booking guide and pricing guide pages in Bangla
 
 ---
 

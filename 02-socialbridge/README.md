@@ -6,16 +6,20 @@
 
 # 🌉 SocialBridge
 
-> Multi-provider AI social platform built as a monorepo
+> Social media scheduler, unified inbox and CRM — nine networks, one calm workspace
+
+**🌐 Live:** [social.thebangladeshstandard.com](https://social.thebangladeshstandard.com)
+
+![Animated live publish flow](./assets/live-flow.svg)
 
 ## 🎯 At a glance
 
 | | |
 |---|---|
-| **Status** | Private · in development |
+| **Status** | **Live** · Free plan open, paid plans announced soon |
 | **Role** | Solo full-stack — architecture, build, deploy, operate |
 | **Stack** | TypeScript · Monorepo · OpenAI/Gemini/Anthropic · Shared DB layer |
-| **Users** | Content operators, admins |
+| **Users** | Creators, small businesses, agencies — 7 roles, owner to viewer |
 | **Providers** | OpenAI, Gemini and Anthropic behind one internal interface |
 | **Structure** | Monorepo with shared packages for DB, UI and types |
 | **Core idea** | Generation, review and scheduling behave identically regardless of which model answered |
@@ -24,8 +28,25 @@ SocialBridge is built around one refusal: no single AI provider gets to be a sin
 provider-specific is pushed to one boundary, and the operator-facing workflow — brief, draft, review, schedule, publish, measure — never has to know
 which model produced a draft.
 
-Numbers marked are deliberately unpublished until verified; there are no invented metrics in this document. Items marked `[Md to
-confirm]` in the feature sections are likewise unconfirmed scope, not shipped claims.
+Numbers marked are deliberately unpublished until verified; there are no invented metrics in this document. Live features below are verified against the production site on 2026-12-23.
+
+
+## 🌐 Live product — verified 2026-12-23
+
+**Nine networks, one workspace.** Facebook, Instagram and WhatsApp fully supported; Threads, LinkedIn, X, TikTok, YouTube and Pinterest in beta; Snapchat coming soon.
+
+- 🗓️ **Content calendar** — published, scheduled and draft posts for every account, week by week
+- ✍️ **Multi-platform composer** — one post for nine networks, tailored caption/media/format (post, reel, story) per platform; each account publishes separately so one failure never blocks others
+- 📥 **Unified inbox** — WhatsApp, Messenger, Instagram Direct and X in one shared list; assignments and internal notes
+- 💬 **Comment management** — answer, hide or like across Facebook, Instagram, YouTube, LinkedIn, Threads and X
+- 👥 **Contacts & CRM** — profile per customer with tags, notes and full conversation history
+- 🔐 **Seven roles** — Owner, Admin, Manager, Publisher, Support agent, Analyst, Viewer; server-checked permissions, optional required 2FA per role
+- ⚙️ **Automation rules** — assign, tag, reply or notify on new messages/comments
+- 📊 **Analytics** — post performance and team response speed
+- 🖼️ **Media library** — images, videos, PDFs with alt text, reused in posts and replies
+- 🔌 **API & webhooks** — documented REST API, scoped API keys, hosted connect links, signed webhooks
+- 🛡️ **Security** — AES-256-GCM encrypted tokens never sent to browser, 2FA/passkey, audit log, workspace isolation verified per request
+- 💳 **Plans** — Free (3 accounts, 2 members, 30 scheduled posts/month, 1 automation, 500 MB); Creator/Business/Agency limits defined, pricing announced soon; server-enforced per-workspace limits
 
 ---
 
